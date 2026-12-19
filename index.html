@@ -6,6 +6,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Cesta na 85">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
 <style>*,*::before,*::after{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0}</style>
+<script>window.CESTA_SYNC=true</script>
 <title>Cesta na 85</title>
 <meta name="claude:search" content="Třicetidenní challenge pro posilovnu: trénink, jídelníček a doplňky den po dni, sbírání XP, úrovně a skill tree. Zaškrtávací deník s vážením, plánem tréninků A, B a split, jídelníčky a rychlými pravidly pro protein. Podobné herní trackery cvičení, RPG fitness plán.">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -516,16 +517,56 @@ const dayBanner={
 
 /* ============ STATE ============ */
 const KEY="cesta85v2";
-let S={checks:{},weights:{},loads:{},skips:{},alts:{}};
+let S={checks:{},weights:{},loads:{},skips:{},alts:{},ts:{}};
 let dbDoc=null,saveT=null,view="day",sel=1,cloud=false;
 const open=new Set();
-function norm(o){return {checks:(o&&o.checks)||{},weights:(o&&o.weights)||{},loads:(o&&o.loads)||{},skips:(o&&o.skips)||{},alts:(o&&o.alts)||{}}}
+function norm(o){return {checks:(o&&o.checks)||{},weights:(o&&o.weights)||{},loads:(o&&o.loads)||{},skips:(o&&o.skips)||{},alts:(o&&o.alts)||{},ts:(o&&o.ts)||{}}}
 function lsGet(){try{return JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){return null}}
 function lsSet(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function setSv(t){const e=document.getElementById("sv");if(e)e.textContent=t}
+/* ---- synchronizace mezi zařízeními (jen samostatná aplikace, window.CESTA_SYNC) ---- */
+const SECS=["checks","weights","loads","skips","alts"],SYNC=!!window.CESTA_SYNC;
+let snap={},syncKey="",syncing=false,syncAgain=false,syncT=null;
+const canon=o=>JSON.stringify(o,(k,v)=>v&&typeof v==="object"&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).sort()):v);
+function snapInit(){snap={};SECS.forEach(sec=>Object.keys(S[sec]).forEach(k=>snap[sec+"|"+k]=JSON.stringify(S[sec][k])))}
+function stamp(){const now=Date.now(),seen=new Set();
+ SECS.forEach(sec=>Object.keys(S[sec]).forEach(k=>{const id=sec+"|"+k;seen.add(id);const j=JSON.stringify(S[sec][k]);if(snap[id]!==j){snap[id]=j;S.ts[id]=now}}));
+ Object.keys(snap).forEach(id=>{if(!seen.has(id)){delete snap[id];S.ts[id]=now}})}
+function mergeS(a,b){const r=norm({}),ids=new Set([...Object.keys(a.ts),...Object.keys(b.ts)]);
+ SECS.forEach(sec=>[...Object.keys(a[sec]),...Object.keys(b[sec])].forEach(k=>ids.add(sec+"|"+k)));
+ ids.forEach(id=>{const p=id.indexOf("|"),sec=id.slice(0,p),k=id.slice(p+1),ta=a.ts[id]||0,tb=b.ts[id]||0;
+  const useB=tb>ta||(tb===ta&&!(k in a[sec])&&(k in b[sec])),src=useB?b:a;
+  if(k in src[sec])r[sec][k]=src[sec][k];
+  r.ts[id]=Math.max(ta,tb)});
+ return r}
+const skGet=()=>{try{return localStorage.getItem(KEY+"_sk")||""}catch(e){return ""}};
+const clock=()=>new Date().toLocaleTimeString("cs-CZ",{hour:"2-digit",minute:"2-digit"});
+async function syncNow(){
+ if(!SYNC||!syncKey)return;
+ if(syncing){syncAgain=true;return}
+ syncing=true;
+ try{
+  stamp();
+  const r=await fetch("api/sync",{headers:{"x-sync-key":syncKey},cache:"no-store"});
+  if(r.status===401){setSv("Synchronizace: chybný klíč, zadej ho znovu na záložce Start");return}
+  if(r.status===500){setSv("Synchronizace: server není nastavený (viz README)");return}
+  if(!r.ok)throw 0;
+  const j=await r.json(),remote=j.state?norm(j.state):null,m=remote?mergeS(S,remote):S;
+  const changed=canon(m)!==canon(S);
+  S=m;snapInit();lsSet();
+  if(!remote||canon(m)!==canon(remote)){
+   const put=await fetch("api/sync",{method:"PUT",headers:{"x-sync-key":syncKey,"Content-Type":"application/json"},body:JSON.stringify({state:S})});
+   if(!put.ok)throw 0}
+  setSv("Synchronizováno ✓ "+clock());
+  if(changed&&!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||""))render();
+ }catch(e){setSv("Uloženo v zařízení, synchronizuji, až budeš online")}
+ finally{syncing=false;if(syncAgain){syncAgain=false;syncNow()}}
+}
 function persist(){
-  lsSet();setSv("Ukládám…");clearTimeout(saveT);
+  stamp();lsSet();setSv("Ukládám…");clearTimeout(saveT);
+  if(SYNC&&syncKey){clearTimeout(syncT);syncT=setTimeout(syncNow,800)}
   saveT=setTimeout(async()=>{
+    if(SYNC)return;
     if(dbDoc){try{await dbDoc.set(S);cloud=true;setSv("Uloženo ✓ (v tvém účtu a v tomto zařízení)");return}catch(e){cloud=false}}
     setSv("Uloženo ✓ (jen v tomto zařízení)");
   },600);
@@ -655,12 +696,19 @@ function viewStart(){
    <li>Záložka <b>30 dní</b> je mapa měsíce a <b>Skill tree</b> ukazuje, jak ti rostou větve.</li>
    <li>Postup se <b>ukládá automaticky</b>, pod hlavním panelem vidíš „Uloženo ✓“.</li></ol></div>
   <div class="card"><h2>Slovníček</h2><dl class="dl">${GLOS.map(g=>`<dt>${esc(g[0])}</dt><dd>${esc(g[1])}</dd>`).join("")}</dl></div>
-  <div class="card"><h2>Záloha a přenos postupu</h2><p class="small muted" style="margin-top:0">Postup se ukládá v tomto zařízení. Když přecházíš na jiný odkaz nebo aplikaci, dej <b>Exportovat</b>, text zkopíruj a v novém místě ho vlož a dej <b>Načíst</b>.</p>
+  ${SYNC?`<div class="card"><h2>Synchronizace mezi zařízeními</h2><p class="small muted" style="margin-top:0">${syncKey?"Synchronizace je zapnutá. Postup se propisuje na server, kdykoli jsi online.":"Zadej klíč, který jsi nastavil na Vercelu (SYNC_KEY). Na každém zařízení použij stejný."}</p>
+  <input id="sk" type="password" autocomplete="off" placeholder="Synchronizační klíč" style="width:100%;min-height:44px;font:inherit;background:var(--surface2);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:0 10px" value="${syncKey?"••••••••":""}" aria-label="Synchronizační klíč">
+  <div class="row" style="margin-top:8px"><button id="sko">${syncKey?"Změnit klíč":"Zapnout"}</button><button id="skn">Synchronizovat teď</button><button id="skf">Vypnout</button></div></div>`:""}
+  <div class="card"><h2>Záloha a přenos postupu</h2><p class="small muted" style="margin-top:0">Postup se ukládá v tomto zařízení. Když přecházíš na jiný odkaz nebo aplikaci, dej <b>Exportovat</b>, text zkopíruj a v novém místě ho vlož a dej <b>Načíst</b>. Načtení hodnoty přidá nebo přepíše, ostatní nechá.</p>
   <textarea id="bk" rows="4" style="width:100%;font:inherit;font-size:.8rem;background:var(--surface2);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px" placeholder="Sem vlož zálohu postupu" aria-label="Záloha postupu"></textarea>
   <div class="row" style="margin-top:8px"><button id="bkx">Exportovat</button><button id="bki">Načíst</button></div><p class="small muted" id="bkm" style="margin-bottom:0"></p></div>`;
+  if(SYNC){const sk=document.getElementById("sk");
+   document.getElementById("sko").onclick=()=>{const v=sk.value.trim();if(!v||/^•+$/.test(v))return;syncKey=v;try{localStorage.setItem(KEY+"_sk",v)}catch(e){}setSv("Synchronizuji…");syncNow();viewStart()};
+   document.getElementById("skn").onclick=()=>syncNow();
+   document.getElementById("skf").onclick=()=>{syncKey="";try{localStorage.removeItem(KEY+"_sk")}catch(e){}setSv("Synchronizace vypnuta, postup zůstává v zařízení");viewStart()}}
   const bk=document.getElementById("bk"),bm=document.getElementById("bkm");
   document.getElementById("bkx").onclick=async()=>{bk.value=JSON.stringify(S);bk.select();let ok=false;try{await navigator.clipboard.writeText(bk.value);ok=true}catch(e){}bm.textContent=ok?"Zkopírováno do schránky.":"Text označ a zkopíruj."};
-  document.getElementById("bki").onclick=()=>{try{const o=JSON.parse(bk.value);if(!o||typeof o.checks!=="object")throw 0;S=norm(o);persist();bm.textContent="Načteno ✓";render()}catch(e){bm.textContent="Tohle není platná záloha."}};
+  document.getElementById("bki").onclick=()=>{try{const o=norm(JSON.parse(bk.value));if(!o||typeof JSON.parse(bk.value).checks!=="object")throw 0;SECS.forEach(sec=>Object.assign(S[sec],o[sec]));persist();bm.textContent="Načteno ✓ (hodnoty ze zálohy se přidaly k tomu, co už v aplikaci je)";render()}catch(e){bm.textContent="Tohle není platná záloha."}};
 }
 function viewPlan(){
   let h=`<div class="card"><h2>Mapa 30 dní</h2><p class="small muted" style="margin-top:0">Pruh dole ukazuje splnění dne, červené ✗ počet nesplněných misí. Klepni na den a otevři ho.</p><div class="grid30">`;
@@ -750,17 +798,22 @@ function render(){
 
 /* ============ BOOT ============ */
 (function(){
-  const l=lsGet();if(l)S=norm(l);
+  const l=lsGet();if(l)S=norm(l);snapInit();
   const tn=todayN();sel=tn>=1&&tn<=30?tn:(tn>30?30:1);
   view="day";
   render();
   setSv(Object.keys(S.checks).length?"Načteno ze zařízení":"Postup se ukládá automaticky.");
+  if(SYNC){syncKey=skGet();
+   if(syncKey)syncNow();else setSv("Synchronizace je vypnutá, zapni ji na záložce Start");
+   window.addEventListener("online",()=>syncNow());
+   document.addEventListener("visibilitychange",()=>{if(!document.hidden)syncNow()});
+   setInterval(()=>{if(!document.hidden)syncNow()},60000)}
   if(window.claude&&claude.use){claude.use("db").then(async db=>{
     if(!db)return;
     try{
       dbDoc=db.doc("tracker/v2");
       const snap=await dbDoc.get();
-      if(snap.exists){const d=snap.data();if(d&&d.checks){S=norm(JSON.parse(JSON.stringify(d)));lsSet();cloud=true;setSv("Načteno z tvého účtu ✓");render();}}
+      if(snap.exists){const d=snap.data();if(d&&d.checks){S=norm(JSON.parse(JSON.stringify(d)));snapInit();lsSet();cloud=true;setSv("Načteno z tvého účtu ✓");render();}}
       else if(!snap.metadata||!snap.metadata.fromCache){cloud=true;if(Object.keys(S.checks).length||Object.keys(S.weights).length)persist();else setSv("Postup se ukládá automaticky do tvého účtu.");}
     }catch(e){dbDoc=null}
   }).catch(()=>{});}

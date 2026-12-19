@@ -1,16 +1,15 @@
-CESTA NA 85 - aplikace do telefonu (PWA)
+CESTA NA 85 - aplikace do telefonu se synchronizací
 
-Obsah: index.html, manifest.webmanifest, sw.js, ikony (png). Žádná instalace ani build, je to statická stránka.
+Soubory: index.html, api/sync.js, package.json, manifest.webmanifest, sw.js, ikony.
+Nahraj je všechny do kořene GitHub repozitáře (složka api musí zůstat jako api/sync.js) a Vercel nasadí.
 
-NASAZENÍ PŘES GITHUB + VERCEL (stejně jako španělská appka)
-1. Na GitHubu vytvoř nový repozitář (např. cesta-na-85) a nahraj do něj všechny soubory z této složky do kořene.
-2. Na vercel.com dej Add New > Project, vyber repozitář, Framework Preset: Other, nic dalšího neměň, Deploy.
-3. Vercel ti dá adresu (https://cesta-na-85.vercel.app). Otevři ji v telefonu.
+SYNCHRONIZACE POSTUPU (jednorázové nastavení ve Vercelu)
+1. Vercel > tvůj projekt > záložka Storage > Create Database > Upstash (Redis) > Free plan > Connect to project.
+   Vercel sám přidá proměnné prostředí (KV_REST_API_URL a KV_REST_API_TOKEN, nebo UPSTASH_REDIS_REST_*).
+2. Settings > Environment Variables > přidej SYNC_KEY a jako hodnotu zvol vlastní heslo/frázi (aspoň 12 znaků).
+3. Deployments > tři tečky u posledního nasazení > Redeploy (proměnné se načtou až po novém nasazení).
+4. V telefonu otevři appku, záložka Start > Synchronizace > vlož stejné heslo > Zapnout.
+   Totéž udělej na každém dalším zařízení. Pak se postup sám propisuje, kdykoli jsi online
+   (po změně, při návratu do aplikace a jednou za minutu). Offline se vše ukládá v zařízení a odešle se později.
 
-(Alternativa: GitHub Pages. V repozitáři Settings > Pages > Deploy from branch > main, složka root.)
-
-PŘIDÁNÍ NA PLOCHU
-- iPhone (Safari): Sdílet > Přidat na plochu.
-- Android (Chrome): menu ⋮ > Nainstalovat aplikaci / Přidat na plochu.
-
-POSTUP SE ULOŽÍ JEN V TELEFONU (localStorage). Z odkazu v Claude ho převedeš takto: ve staré verzi Start > Exportovat, zkopíruj text, v nové aplikaci Start > vlož > Načíst. Postup z prohlížeče a z aplikace na ploše může být na iPhonu oddělený, proto se zálohou před přechodem.
+PŘENOS STARÉHO POSTUPU: Start > Záloha > vlož text zálohy > Načíst.
