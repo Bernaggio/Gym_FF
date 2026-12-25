@@ -113,6 +113,16 @@ input.load{font:inherit;color:var(--fg);background:var(--surface2);border:1px so
 select.altsel{font:inherit;color:var(--fg);background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-height:38px;max-width:100%;margin-top:4px}
 .meal.note{opacity:.85}
 @media (prefers-reduced-motion:reduce){.bar>i{transition:none}}
+
+#toasts{position:fixed;top:max(10px,env(safe-area-inset-top));left:16px;right:16px;z-index:50;display:grid;gap:8px;pointer-events:none}
+.toast{pointer-events:auto;background:var(--surface);color:var(--fg);border:1px solid var(--accent);border-left:6px solid var(--accent);border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px rgba(0,0,0,.35);display:grid;gap:2px;max-width:520px;margin:0 auto;width:100%;animation:tin .25s ease-out;cursor:pointer}
+.toast b{font-size:.98rem}.toast span{font-size:.86rem;color:var(--muted)}
+.toast.out{opacity:0;transform:translateY(-8px);transition:.25s}
+@keyframes tin{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.toast{animation:none}}
+details.hist{margin-top:6px}details.hist summary{cursor:pointer;color:var(--muted);font-size:.84rem;min-height:32px;display:flex;align-items:center}
+.hw{font-weight:700;font-size:.8rem;margin:6px 0 2px;color:var(--c-sila)}.hl{font-size:.84rem;padding:2px 0;border-top:1px solid var(--line)}
+.offcard{border-color:var(--danger)}
 </style>
 
 <div class="wrap">
@@ -148,7 +158,7 @@ const EX={
  shybyC:["Shyby","4×8–10 nebo 3×max (stroj s dopomocí)","1:30","Úchop širší než ramena. Stáhni lopatky dolů a dozadu, brada nad hrazdu, dolů 2–3 s, bez houpání.","Nádech dole, výdech při vytažení nahoru."],
  protismerne:["Stahování protisměrných kladek","3×12–15","1:30","Kladky ve výšce ramen, lokty lehce pokrčené. Ruce sveď před hrudí jako objetí, nahoře stisk 1 s.","Výdech při svedení rukou před hrudí, nádech při rozevírání."],
  pritahyDve:["Přítahy dvou činek vleže na břiše","3×8–10 (nahoře podrž 1 s)","1:30","Leh na břiše na šikmé lavici. Činky přitáhni k žebrům, lopatky k sobě, nahoře 1 s.","Výdech při přítahu k žebrům, nádech při pouštění."],
- kliky:["Kliky","4×8–15 (po 15 opak. v prvních dvou sériích kotouč na záda)","1:30","Ruce o něco širší než ramena, tělo v přímce, hrudník až k zemi. Břicho a hýždě zpevněné.","Nádech při spouštění dolů, výdech při vytlačení nahoru."],
+ tlakHrudnik:["Tlak s jednoručkami na rovné lavici","4×8–12","1:30","Lavice vodorovně, lopatky stažené k sobě a dolů, chodidla pevně na zemi. Jednoručky od hrudi nahoru, spouštěj ke středu hrudi, lokty asi 45° od těla.","Nádech při spouštění dolů, výdech při tlaku nahoru."],
  upazovani:["Upažování s jednoručkami","3×12–15","1:30","Lehce pokrčené lokty, zvedej do výšky ramen, malíkem nahoru, dolů pomalu. Lehčí váha, čistě.","Výdech při zvedání do stran, nádech při spouštění."],
  upazovani4:["Upažování s jednoručkami","4×12–15","1:30","Lehce pokrčené lokty, zvedej do výšky ramen, malíkem nahoru, dolů pomalu. Lehčí váha, čistě.","Výdech při zvedání do stran, nádech při spouštění."],
  tricepsK:["Triceps kladka","3×12–15","1:00","Lokty u těla, hýbe se jen předloktí. Dole natáhni ruce a stiskni triceps.","Výdech při natažení rukou dolů, nádech při návratu nahoru."],
@@ -180,7 +190,7 @@ const MUSC={
  shybyC:["Široký sval zádový (lats) a horní záda", "biceps, zadní ramena, předloktí"],
  protismerne:["Prsní svaly (střed a vnitřní část)", "přední ramena"],
  pritahyDve:["Střed zad (rhomboidy, střední trapéz) a lats", "zadní ramena, biceps"],
- kliky:["Prsní svaly", "přední ramena, triceps, core"],
+ tlakHrudnik:["Prsní svaly","přední ramena, triceps"],
  upazovani:["Boční hlava ramen (střední deltoid)", "trapéz"],
  upazovani4:["Boční hlava ramen (střední deltoid)", "trapéz"],
  tricepsK:["Triceps (zadní strana paže)", "předloktí"],
@@ -208,14 +218,14 @@ const ALT={
  shyby:["Stahování horní kladky širokým úchopem (lat pulldown)", "Stroj na shyby s dopomocí (assisted pull-up)", "Stahování horní kladky podhmatem", "Stahování na stroji Hammer / pulldown plate-loaded", "Shyby s gumou", "Negativní shyby (vyskoč nahoru, dolů 4 s)"],
  pritahyDve:["Veslování na stroji s hrudní podporou (chest supported row)", "Veslování na kladce v sedě (nízká kladka)", "Přítahy jednoručky v předklonu s oporou o lavici", "Veslování na T-baru", "Veslování na stroji Hammer (plate-loaded row)", "Veslování s činkou v předklonu"],
  protismerne:["Pec deck / motýlek (stroj)", "Rozpažky s jednoručkami na lavici", "Kladky z hora dolů (cable crossover)", "Kladky zespodu nahoru (low-to-high fly)", "Rozpažky na jedné kladce"],
- kliky:["Chest press (stroj, sedě)", "Tlak s jednoručkami na rovné lavici", "Tlak s činkou na rovné lavici (bench press)", "Chest press na Smithově stroji", "Kliky s rukama na lavici (lehčí)", "Kliky s nohama na lavici (těžší)"],
+ tlakHrudnik:["Kliky (vlastní váha, kotouč na záda až když zvládneš 15)","Chest press (stroj, sedě)","Tlak s činkou na rovné lavici (bench press)","Chest press na Smithově stroji","Tlak s jednoručkami na šikmé lavici (víc horní prsa)","Kliky s rukama na lavici (lehčí)","Kliky s nohama na lavici (těžší)"],
  upazovani:["Upažování na stroji (lateral raise machine)", "Upažování na spodní kladce jednoruč", "Upažování vsedě s jednoručkami", "Upažování předkloněné vsedě"],
  tricepsK:["Triceps stroj (dip machine, sedě)", "Triceps na kladce s lanem", "Triceps na kladce s přímou tyčí", "Francouzský tlak s EZ činkou nebo jednoručkou", "Tlaky úzkým úchopem (činka nebo Smith)", "Kliky s úzkým úchopem"],
  biceps:["Biceps na kladce (přímá nebo EZ tyč)", "Biceps na stroji (preacher curl machine)", "Kladivové zdvihy s jednoručkami", "Biceps s EZ činkou", "Biceps na šikmé lavičce s jednoručkami"],
  predkopyZak:["Předkopy na stroji (leg extension) + zákopy na stroji (leg curl)", "Předkopy ve stroji + rumunský mrtvý tah s jednoručkami", "Výpady + zákopy vsedě", "Goblet dřep s pauzou + zákopy na míči", "Hack dřep + zákopy vsedě"],
  predkopy:["Bulharský dřep", "Výpady vpřed", "Legpress s nohama nízko na plošině", "Hack dřep (stroj)", "Předkopy jednonož na stroji"],
  vypady:["Bulharský dřep", "Výpady na Smithově stroji", "Výpady chůzí s jednoručkami", "Výstupy na bednu s jednoručkami", "Zakročovací výpady vzad", "Legpress jednonož"],
- hip:["Hip thrust stroj / glute drive (stroj)", "Glute bridge s činkou na podložce", "Přítah ve stoje na kladce (pull-through)", "Hyperextenze 45° s kotoučem (zaměř se na hýždě)", "Kickbacks na kladce s poutkem", "Abdukce na stroji (hýždě a boky)"],
+ hip:["Glute press / glute drive (stroj, nejblíž hip thrustu)","Hip thrust na lavici s činkou nebo na stroji","Glute bridge s činkou na podložce","Přítah ve stoje na kladce (pull-through)","Kickbacks na kladce s poutkem nebo glute kickback (stroj), jednonož","Hyperextenze 45° s kotoučem (zaměř se na hýždě)","Abdukce na stroji (hýždě a boky)"],
  pritahyShora:["Stahování horní kladky úzkým úchopem", "Stahování na stroji (lat pulldown, V-úchop)", "Veslování na stroji (seated row)", "Shyby podhmatem (nebo stroj s dopomocí)", "Veslování na kladce s V-úchopem", "Přítahy kladky jednoruč"],
  pritahyJC:["Veslování jednoruč na kladce", "Veslování jednoruč na stroji (unilateral row)", "Veslování s činkou v předklonu", "Veslování na T-baru", "Veslování na stroji Hammer jednoruč"],
  pullover:["Pullover na kladce (stahování rovných paží shora)", "Pullover s jednoručkou přes lavici", "Pullover na stroji (pokud mají)", "Rozpažky na pec decku jako náhrada na prsa"],
@@ -232,13 +242,13 @@ const ALT={
 ALT.shybyC=ALT.shyby;ALT.upazovani4=ALT.upazovani;
 const CARDIO_OPTS=["Pás do kopce","Rotoped","Eliptical","Veslařský trenažér","Schody","Rychlá chůze venku"];
 const SES={
- A:{n:"Trénink A · fullbody",note:"8 cviků, 26 pracovních sérií, cca 75 min. Triceps a biceps dělej jako superset: série tricepsu, hned série bicepsu, pak pauza 1 min.",ex:["drepy","zakopy","shyby","kliky","pritahyDve","upazovani","tricepsK","biceps"]},
- B1:{n:"Trénink B · fullbody (zákopy)",note:"8 cviků, 25 sérií, cca 75 min. Triceps a biceps jako superset. Přítahy jednoručky, upažování a dipy z trenérova manuálu přesouvám do split dnů, 11 cviků se do 80 min nevejde.",ex:["predkopyZak","vypady","shyby","kliky","pritahyShora","pullover","tricepsK","biceps"]},
- B2:{n:"Trénink B · fullbody (hip thrust)",note:"8 cviků, 25 sérií, cca 75 min. Hip thrusty místo zákopů (střídá se po týdnu, jak píše trenér). Triceps a biceps jako superset.",ex:["predkopy","vypady","hip","shyby","kliky","pritahyShora","tricepsK","biceps"]},
+ A:{n:"Trénink A · fullbody",note:"8 cviků, 26 pracovních sérií, cca 75 min. Triceps a biceps dělej jako superset: série tricepsu, hned série bicepsu, pak pauza 1 min.",ex:["drepy","zakopy","shyby","tlakHrudnik","pritahyDve","upazovani","tricepsK","biceps"]},
+ B1:{n:"Trénink B · fullbody (zákopy)",note:"8 cviků, 25 sérií, cca 75 min. Triceps a biceps jako superset. Přítahy jednoručky, upažování a dipy z trenérova manuálu přesouvám do split dnů, 11 cviků se do 80 min nevejde.",ex:["predkopyZak","vypady","shyby","tlakHrudnik","pritahyShora","pullover","tricepsK","biceps"]},
+ B2:{n:"Trénink B · fullbody (hip thrust)",note:"8 cviků, 25 sérií, cca 75 min. Hip thrusty místo zákopů (střídá se po týdnu, jak píše trenér). Triceps a biceps jako superset.",ex:["predkopy","vypady","hip","shyby","tlakHrudnik","pritahyShora","tricepsK","biceps"]},
  NOHY:{n:"Nohy + ramena",note:"6 cviků, 19 sérií, cca 70 min (delší pauzy 2–3 min).",ex:["predkopyZak","drepyC","legpress","vypadyMax","upazovani4","tlakyRamena"]},
  ZADA:{n:"Záda + biceps",note:"6 cviků, 21 sérií, cca 65 min.",ex:["shybyC","pritahyShora","pritahyJC","zadky","bicepsStoj","bicepsScot"]},
- PRSA:{n:"Prsa + triceps + core",note:"6 cviků, 16 sérií + core, cca 60 min. Nejkratší trénink týdne.",ex:["kliky","pullover","tlakyNakl","tricepsK","dipy","core"]},
- BOSS:{n:"Boss Fight · trénink A na rekordy",note:"Stejné cviky jako trénink A, jdeš na rekordy.",ex:["drepy","zakopy","shyby","kliky","pritahyDve","upazovani","tricepsK","biceps"]}
+ PRSA:{n:"Prsa + triceps + core",note:"6 cviků, 16 sérií + core, cca 60 min. Nejkratší trénink týdne.",ex:["tlakHrudnik","pullover","tlakyNakl","tricepsK","dipy","core"]},
+ BOSS:{n:"Boss Fight · trénink A na rekordy",note:"Stejné cviky jako trénink A, jdeš na rekordy.",ex:["drepy","zakopy","shyby","tlakHrudnik","pritahyDve","upazovani","tricepsK","biceps"]}
 };
 const GROUPS={A:["full"],B1:["full"],B2:["full"],BOSS:["full"],NOHY:["legs"],ZADA:["back"],PRSA:["push"]};
 const RECO={
@@ -276,7 +286,7 @@ const MR={
 "1B":{n:"Jídelníček 1B (víc sacharidů)",note:"Pro fullbody B a Boss Fight, víc sacharidů na delší trénink. Šest jídel. Svačina po snídani se střídá ve 3 nevařených variantách. Druhé D3+K2 po obědě z trenérova plánu vynecháváš, stačí 1× denně.",
  meals:[
   ["Ráno před snídaní","300 ml vody s citronem",null,1],
-  ["Snídaně",[["oats",50,"ovesných vloček"],["fruit",100,"ovoce"],["pb",18,"arašídového másla"],["egg",2,"celá vejce"],["white",3,"bílky (žloutky pryč)"]],"Po snídani: multivitamin 1, omega-3 2, D3+K2 1, vitamin C 1000 mg"],
+  ["Snídaně",[["oats",60,"ovesných vloček"],["fruit",100,"ovoce"],["pb",18,"arašídového másla"],["egg",2,"celá vejce"],["white",1,"bílek (žloutek pryč)"]],"Po snídani: multivitamin 1, omega-3 2, D3+K2 1, vitamin C 1000 mg"],
   ["Svačina",[["chick",120,"kuřecího/krůtího (syrové)"],["rice",130,"rýže (uvařená)"],["oil",10,"olivového oleje"]]],
   ["Oběd · před tréninkem (1,5–2 h předem)",[["chick",150,"kuřecího/krůtího (syrové)"],["rice",200,"rýže (uvařená)"],["nuts",30,"ořechů"]],"Po obědě: omega-3 1"],
   ["Svačina · po tréninku (do 30 min)",[["banana",1,"banán nebo kiwi"],["whey",1,"odměrka ISO Whey ve vodě"]]],
@@ -286,18 +296,18 @@ const MR={
 "2":{n:"Jídelníček 2 (vysoký, den na nohy)",note:"Nejvyšší den, jen na těžké nohy. Počítá se dvěma odměrkami ISO Whey (snídaně a po tréninku). Šest jídel.",
  meals:[
   ["Ráno před snídaní","300 ml vody s citronem",null,1],
-  ["Snídaně",[["oats",45,"ovesných vloček"],["fruit",100,"ovoce"],["pb",25,"arašídového másla"],["whey",1,"odměrka ISO Whey"],["egg",2,"celá vejce"]],"Po snídani: multivitamin 1, omega-3 2, D3+K2 1, vitamin C 1000 mg"],
-  ["Svačina",[["oats",45,"ovesných vloček"],["pb",25,"arašídového másla"],["coco",15,"sypaného kokosu"],["fruit",50,"ovoce"]]],
-  ["Oběd · před tréninkem (1,5–2 h předem)",[["chick",120,"kuřecího/krůtího (syrové)"],["pot",250,"brambor"],["oil",15,"olivového oleje"],["nuts",15,"mandlí/kešu"],["pine",200,"ananasu"]]],
-  ["Svačina · po tréninku (ihned)",[["whey",1,"odměrka ISO Whey"],["oats",30,"ovesných vloček"],["banana",1,"banán"]]],
-  ["Večeře · 60 min po cardiu",[["beef",150,"mletého hovězího (syrové)"],["rice",175,"rýže (uvařená)"],["veg",1,"zelenina",false]]],
-  ["2. večeře",[["tvaroh",250,"odtučněného tvarohu (1 vanička)"],["nuts",32,"ořechů"]],"Po 2. večeři: omega-3 2, psyllium 1"],
+  ["Snídaně",[["oats",55,"ovesných vloček"],["fruit",100,"ovoce"],["pb",15,"arašídového másla"],["whey",1,"odměrka ISO Whey"],["egg",2,"celá vejce"]],"Po snídani: multivitamin 1, omega-3 2, D3+K2 1, vitamin C 1000 mg"],
+  ["Svačina",[["oats",50,"ovesných vloček"],["pb",12,"arašídového másla"],["fruit",100,"ovoce"],["banana",1,"banán"]]],
+  ["Oběd · před tréninkem (1,5–2 h předem)",[["chick",140,"kuřecího/krůtího (syrové)"],["pot",400,"brambor"],["oil",10,"olivového oleje"],["pine",200,"ananasu"]]],
+  ["Svačina · po tréninku (ihned)",[["whey",1,"odměrka ISO Whey"],["oats",40,"ovesných vloček"],["banana",1,"banán"]]],
+  ["Večeře · 60 min po cardiu",[["beef",150,"mletého hovězího (syrové)"],["rice",200,"rýže (uvařená)"],["veg",1,"zelenina",false]]],
+  ["2. večeře",[["tvaroh",250,"odtučněného tvarohu (1 vanička)"],["nuts",20,"ořechů"]],"Po 2. večeři: omega-3 2, psyllium 1"],
   ["Před spaním","ZMA 3 tob. s vodou",null,1]]},
 "3":{n:"Jídelníček 3 (volný den)",note:"Lehčí trenérův jídelník doplněný o ISO Whey, protože máš přes den hodně pohybu. Šest jídel, tvaroh 1× denně.",
  meals:[
   ["Ráno před snídaní","300 ml vody s citronem",null,1],
   ["Snídaně",[["oats",40,"ovesných vloček"],["fruit",50,"ovoce"],["egg",3,"celá vejce"],["toast",1,"toust"]],"Po snídani: multivitamin 1, omega-3 2, D3+K2 1, vitamin C 1000 mg"],
-  ["Svačina",[["egg",2,"vejce natvrdo"],["banana",1,"banán nebo kiwi"],["nuts",15,"mandlí"]]],
+  ["Svačina",[["toast",2,"celozrnné tousty"],["ham",100,"krůtí šunky"],["veg",1,"zelenina (okurka, rajče)",false],["banana",1,"banán nebo kiwi"]]],
   ["Oběd",[["chick",170,"kuřecího/krůtího (syrové)"],["pot",250,"brambor"],["nuts",35,"mandlí/kešu (nebo avokádo)"],["veg",1,"půlka rajčete nebo papriky",false]]],
   ["Svačina (odpoledne)",[["whey",1,"odměrka ISO Whey ve vodě"],["banana",1,"banán"]]],
   ["Večeře",[["beef",150,"mletého hovězího nebo lososa (syrové)"],["rice",150,"basmati nebo špaget (uvařené)"],["oil",10,"olivového oleje"],["veg",1,"půlka rajčete nebo mrkve",false]]],
@@ -346,13 +356,13 @@ function shopRows(){
   row("Ořechy (mandle, kešu)",t=>gr(t.ořechy||0,10)),row("Arašídové máslo",t=>gr(t.pb||0,10)),
   row("Avokádo",t=>pc(t.avokádo||0)),row("Banány",t=>pc(t.banány||0)),
   row("Ovoce (borůvky, kiwi, ananas)",t=>gr(t.ovoce||0,50)),row("Olivový olej",t=>Math.ceil((t.olej||0)/10)*10+" ml"),
-  row("Sypaný kokos",t=>t.kokos?gr(t.kokos,5):"–"),row("ISO Whey",t=>Math.ceil(t.whey||0)+" odměrek"),
-  ["Drobnosti","kokos, ocet, citron/limeta, máta, med, skořice","stejně","stejně","stejně","stejně"],
+  row("ISO Whey",t=>Math.ceil(t.whey||0)+" odměrek"),
+  ["Drobnosti","ocet, citron/limeta, máta, med, skořice","stejně","stejně","stejně","stejně"],
   ["Zelenina","rukola, cuketa, okurka, rajče, paprika, mrkev (střídat)","stejně","stejně","stejně","stejně"]]}
 const SUPP=[
  ["ISO Whey protein","1 odměrka (cca 27 g bílkovin) denně, v jídelníčku 2 a ve dnech s variantou B svačiny (overnight oats) jsou dvě","Tréninkový den: do 30 min po tréninku s banánem. Volný den: odpoledne mezi jídly. Max 2 denně, ve vodě. Bílou čokoládu zkus i do tvarohu nebo vloček.","Nahradí 200 g tvarohu, 3 vejce nebo 100 g kuřecího."],
- ["Multivitamin","1 tob. po snídani","S jídlem.","Není nutný, hlídej 400 g zeleniny a ovoce denně."],
- ["Omega-3","3–4 tob. denně","2 po snídani, zbytek k obědu/večeři.","2× týdně losos (je ve večeři po tréninku) a ořechy."],
+ ["Multivitamin","1 tob. po snídani (dávku u konkrétního přípravku ověř na štítku)","S jídlem.","Není nutný, hlídej 400 g zeleniny a ovoce denně."],
+ ["Omega-3","3–4 tob. denně","2 po snídani, zbytek k obědu/večeři. Balení 90 kapslí vydrží cca 22–30 dní.","2× týdně losos (je ve večeři po tréninku) a ořechy."],
  ["D3+K2 (2000 IU)","1 tob. denně","Ráno k jídlu s tukem (vejce). V zimě má největší smysl.","Bez něj nic nehrozí, ale v zimě se vyplatí koupit."],
  ["Vitamin C 1000 mg","1× denně, max 2×","Po snídani nebo po 2. večeři.","Nejnižší priorita: kiwi, citrus, paprika."],
  ["Psyllium","1 dávka po 2. večeři","Zapij aspoň 250 ml vody, drž 1–2 h odstup od ostatních doplňků a léků. Pomáhá sytosti v deficitu.","Víc zeleniny a vločky."],
@@ -373,7 +383,7 @@ const PRAVIDLA_JIDLO=[
  "Pij 2,5–4 l vody denně, občas zelený čaj, kávu málo. Žádné džusy ani slazené nápoje, max cola zero nebo pepsi zero.",
  "Váha masa je syrová, rýže uvařená. Maso peč nebo vař v páře, na smažení olej ve spreji (olivový ne). Kečup/sweet chilli max 10 g ke 2 hlavním jídlům.",
  "Jídlo si připrav den dopředu, ne ráno. Spi 7–8 h.",
- "Odhad tvé spotřeby (190 cm, 96 kg, 34 let, 10–12 tis. kroků + tréninky) je cca 3 000–3 200 kcal. Jídelníčky mají průměr cca 2 630 kcal, tedy deficit kolem 500 kcal a úbytek cca 0,4–0,6 kg týdně.",
+ "Odhad tvé spotřeby (190 cm, 96 kg, 34 let, 10–12 tis. kroků + tréninky) je cca 3 000–3 200 kcal. Jídelníčky mají průměr cca {{AVG}} kcal, tedy deficit kolem 500 kcal a úbytek cca 0,4–0,6 kg týdně.",
  "Kalibrace: porovnávej průměr vážení, ne jeden den. Pokud po 14 dnech klesáš o méně než 0,5 kg celkem, uber 50 g rýže z večeře a olej (cca −150 kcal). Pokud padáš rychleji než 0,8 kg týdně a klesá ti síla, přidej Svačinu navíc (cca +300 kcal).",
  "O prázdninách mohou kroky klesnout. Pokud budeš chodit méně než 8 tis. kroků denně, dej o 150 kcal méně nebo kroky dochoď.",
  "Realita: za 1. měsíc to bude zhruba −2 až −3 kg (část vody) a viditelně pevnější postava. Z 96 na 85 kg trvá obvykle 4–6 měsíců."];
@@ -392,7 +402,7 @@ const TIPS=[
  "Nohy + ramena, začátek splitu. Po dvou dnech volna jdeš silný. Dřepy 12, 10, 8, 8. Jídelník 2.",
  "Záda + biceps. Shyby 4×, stahuj lopatky dolů a dozadu. Druhý den po sobě, ale jiné svaly než včera.",
  "Volno. Foam roller na nohy, 10–15 min. Dobře se najez a vyspi.",
- "Vážení a Prsa + triceps + core. Kliky s kotoučem nebo chest press, pullover pomalu v natažení, na konci plank.",
+ "Vážení a Prsa + triceps + core. Tlak s jednoručkami na rovné lavici (nebo chest press), pullover pomalu v natažení, na konci plank.",
  "Silvestr, volno. 40 min svižné chůze. Večer s mírou, ráno bys měl být fit.",
  "Nový rok, posilovna zavřená. Volno, nic neztrácíš, svaly rostou při odpočinku.",
  "Trénink B (zákopy). Fullbody po splitu, zapiš si váhy všech cviků.",
@@ -407,7 +417,7 @@ const TIPS=[
  "Nohy + ramena. Poslední těžký den na nohy před Boss Fightem. Jídelník 2.",
  "Záda + biceps. Poslední split trénink, zítra měření a pak Boss Fight.",
  "Finále: ráno váha, obvody a 3 fotky (porovnej se dnem 1). Volno před Boss Fightem.",
- "Boss Fight. Trénink A s cílem překonat rekord v dřepech, shybech a klikách (nebo chest pressu). Zapiš si další cíl."];
+ "Boss Fight. Trénink A s cílem překonat rekord v dřepech, shybech a tlaku na prsa. Zapiš si další cíl."];
 const LEVELS=["Rekrut","Učeň","Bojovník","Gladiátor","Veterán","Titán","Legenda"];
 const LVF=[0,.06,.16,.30,.46,.63,.80];
 const NODES={
@@ -458,7 +468,7 @@ function questsFor(d){
     const gw=GYMDAYS.filter(g=>weekOf(g)===d.week);
     if(gw[0]===n)add("video","Natoč jednu sérii a pošli trenérovi",20,"disc");
     if(d.week>=2&&d.week<=4&&gw[gw.length-1]===n)add("prog","Překonal jsi aspoň 2 cviky (+opakování nebo +2 kg)",30,"sila");
-    if(d.code==="BOSS")add("boss","Boss Fight: nový rekord v dřepu, shybech a klikách",100,"sila");
+    if(d.code==="BOSS")add("boss","Boss Fight: nový rekord v dřepu, shybech a tlaku na prsa",100,"sila");
   } else if(d.type==="cardio"){
     add("cardio","Lehké cardio 40 min (kolo, běh, svižná chůze)",35,"kond","tep, při kterém jde mluvit",{opts:CARDIO_OPTS});
     add("stretch","Statický strečink 10 min",10,"reg");
@@ -467,7 +477,8 @@ function questsFor(d){
     add("regen","Regenerace 10–15 min: foam roller + strečink bolavých partií",15,"reg");
   }
   add("menu","Jídelníček splněn (všech 6 jídel)",30,"vyz",M[d.menu].n);
-  add("whey",d.menu==="2"?"ISO Whey: 2 odměrky (snídaně a po tréninku)":"ISO Whey: 1 odměrka "+(d.type==="gym"?"po tréninku":"odpoledne"),5,"vyz");
+  const wc=rawMeals(d.menu,d.snk).reduce((a,m)=>a+(typeof m[1]==="string"?0:m[1].filter(it=>typeof it!=="string"&&it[0]==="whey").reduce((b,it)=>b+it[1],0)),0);
+  add("whey","ISO Whey: "+(wc>1?wc+" odměrky "+(d.menu==="2"?"(snídaně a po tréninku)":"(svačina po snídani a po tréninku)"):"1 odměrka "+(d.type==="gym"?"po tréninku":"odpoledne")),5,"vyz");
   add("supp","Doplňky dle plánu",10,"reg");
   add("water","Voda 2,5–4 l",10,"vyz");
   add("sleep","Spánek 7–8 h",10,"reg");
@@ -485,7 +496,7 @@ function stepsFor(d){
     s.push("Trénink: jdi cviky po pořadí z misí. U každého nejdřív rozcvičovací série s lehkou váhou, pak pracovní série. Pauzy měř timerem a mezi sériemi choď. Dýchej podle popisu u cviku. Chybí stroj nebo se nechce? Vyber Alternativu a odškrtni ji.");
     s.push("Cardio 25 min (cca 220 kcal), dýchej zhluboka, tempo rovnoměrné.");
     s.push("Statický strečink 10 min, každou polohu 20–30 s.");
-    s.push(d.menu==="2"?"Ihned po tréninku: svačina s ISO Whey, rýžovou kaší a banánem.":"Do 30 min po tréninku: svačina s banánem nebo kiwi a 1 odměrkou ISO Whey ve vodě.");
+    s.push(d.menu==="2"?"Ihned po tréninku: svačina s ISO Whey, ovesnými vločkami a banánem.":"Do 30 min po tréninku: svačina s banánem nebo kiwi a 1 odměrkou ISO Whey ve vodě.");
     s.push("60 min po cardiu večeře (hlavní jídlo po tréninku). Později 2. večeře, doplňky a před spaním ZMA.");
   } else if(d.type==="cardio"){
     s.push("Dopoledne svačina. Odpoledne svačina s ISO Whey.");
@@ -517,15 +528,15 @@ const dayBanner={
 
 /* ============ STATE ============ */
 const KEY="cesta85v2";
-let S={checks:{},weights:{},loads:{},skips:{},alts:{},ts:{}};
+let S={checks:{},weights:{},loads:{},skips:{},alts:{},seen:{},ts:{}};
 let dbDoc=null,saveT=null,view="day",sel=1,cloud=false;
 const open=new Set();
-function norm(o){return {checks:(o&&o.checks)||{},weights:(o&&o.weights)||{},loads:(o&&o.loads)||{},skips:(o&&o.skips)||{},alts:(o&&o.alts)||{},ts:(o&&o.ts)||{}}}
+function norm(o){return {checks:(o&&o.checks)||{},weights:(o&&o.weights)||{},loads:(o&&o.loads)||{},skips:(o&&o.skips)||{},alts:(o&&o.alts)||{},seen:(o&&o.seen)||{},ts:(o&&o.ts)||{}}}
 function lsGet(){try{return JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){return null}}
 function lsSet(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function setSv(t){const e=document.getElementById("sv");if(e)e.textContent=t}
 /* ---- synchronizace mezi zařízeními (jen samostatná aplikace, window.CESTA_SYNC) ---- */
-const SECS=["checks","weights","loads","skips","alts"],SYNC=!!window.CESTA_SYNC;
+const SECS=["checks","weights","loads","skips","alts","seen"],SYNC=!!window.CESTA_SYNC;
 let snap={},syncKey="",syncing=false,syncAgain=false,syncT=null;
 const canon=o=>JSON.stringify(o,(k,v)=>v&&typeof v==="object"&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).sort()):v);
 function snapInit(){snap={};SECS.forEach(sec=>Object.keys(S[sec]).forEach(k=>snap[sec+"|"+k]=JSON.stringify(S[sec][k])))}
@@ -553,7 +564,7 @@ async function syncNow(){
   if(!r.ok)throw 0;
   const j=await r.json(),remote=j.state?norm(j.state):null,m=remote?mergeS(S,remote):S;
   const changed=canon(m)!==canon(S);
-  S=m;snapInit();lsSet();
+  S=m;markSeen(false);snapInit();lsSet();
   if(!remote||canon(m)!==canon(remote)){
    const put=await fetch("api/sync",{method:"PUT",headers:{"x-sync-key":syncKey,"Content-Type":"application/json"},body:JSON.stringify({state:S})});
    if(!put.ok)throw 0}
@@ -563,7 +574,7 @@ async function syncNow(){
  finally{syncing=false;if(syncAgain){syncAgain=false;syncNow()}}
 }
 function persist(){
-  stamp();lsSet();setSv("Ukládám…");clearTimeout(saveT);
+  markSeen(true);stamp();lsSet();setSv("Ukládám…");clearTimeout(saveT);
   if(SYNC&&syncKey){clearTimeout(syncT);syncT=setTimeout(syncNow,800)}
   saveT=setTimeout(async()=>{
     if(SYNC)return;
@@ -572,6 +583,9 @@ function persist(){
   },600);
 }
 function isOn(n,id){return !!S.checks[n+":"+id]}
+const TRAIN_ID=/^(warm|e\d+|walk|cardio|stretch|video|prog|boss)$/;
+const trainQ=n=>DAYS[n-1].q.filter(x=>TRAIN_ID.test(x.id));
+const dayOff=n=>{const q=trainQ(n);return q.length>0&&q.every(x=>S.skips[n+":"+x.id])};
 function dayXP(n){return DAYS[n-1].q.reduce((a,x)=>a+(isOn(n,x.id)?x.xp:0),0)}
 function skipCount(n){return DAYS[n-1].q.filter(x=>S.skips[n+":"+x.id]).length}
 function perfect(w){const ds=DAYS.filter(d=>d.week===w);return w<=4&&ds.length>0&&ds.every(d=>dayXP(d.n)>=.8*d.max)}
@@ -587,7 +601,18 @@ const fmt=d=>d.getDate()+". "+(d.getMonth()+1)+".";
 function todayN(){const b=new Date();b.setHours(12,0,0,0);return Math.round((b-START)/864e5)+1}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function latestWeight(){const k=Object.keys(S.weights).map(Number).filter(k=>S.weights[k]).sort((a,b)=>a-b);return k.length?S.weights[k[k.length-1]]:96}
-function prevLoad(n,k){for(let m=n-1;m>=1;m--){const v=S.loads[m+":"+EX[k][0]];if(v)return {m,v}}return null}
+function qIdFor(m,name){const q=DAYS[m-1].q.find(x=>x.k&&EX[x.k][0]===name);return q?q.id:null}
+function histFor(n,k){
+  const nm=EX[k][0],out=[];
+  for(let m=1;m<n;m++){const id=qIdFor(m,nm);if(!id)continue;
+    const v=S.loads[m+":"+nm]||"",alt=S.alts[m+":"+id]||"",sk=!!S.skips[m+":"+id],on=isOn(m,id);
+    if(v||alt||sk||on)out.push({m,w:DAYS[m-1].week,date:DAYS[m-1].date,v,alt,sk,on})}
+  return out;
+}
+function prevLoad(n,x){
+  const h=histFor(n,x.k).filter(e=>e.v).reverse(),cur=S.alts[n+":"+x.id]||"";
+  return h.find(e=>e.alt===cur)||h[0]||null;
+}
 function sorenessFor(n){
   const d=DAYS[n-1],src={};
   [1,2].forEach(off=>{const p=DAYS[n-1-off];if(!p||p.type!=="gym")return;GROUPS[p.ses].forEach(g=>{if(!src[g]||off<src[g])src[g]=off})});
@@ -600,6 +625,35 @@ function sorenessFor(n){
   return {src,overlap};
 }
 
+/* ============ ÚSPĚCHY A NOTIFIKACE ============ */
+const NODE_TH=[.15,.4,.65,.9];
+function achievements(){
+  const t=totals(),res=[];
+  Object.keys(BR).forEach(k=>{const th=NODE_TH.map(f=>Math.round(f*t.mx[k]));
+    NODES[k].forEach((n,i)=>{if(t.br[k]>=th[i])res.push({id:"n:"+k+":"+i,t:"Odemčen uzel: "+n[0],x:BR[k].n+": "+n[1]})})});
+  LVF.forEach((f,i)=>{const v=Math.round(f*t.max);if(i>0&&t.sum>=v)res.push({id:"l:"+i,t:"Nový level: "+LEVELS[i],x:"Level "+(i+1)+", máš "+t.sum+" XP."})});
+  for(let w=1;w<=4;w++)if(perfect(w))res.push({id:"pw:"+w,t:"Perfect Week "+w+"!",x:"Každý den týdne aspoň 80 %. +100 XP do Disciplíny."});
+  DAYS.forEach(d=>{if(d.max>0&&dayXP(d.n)>=.8*d.max)res.push({id:"d:"+d.n,t:"Den "+d.n+" splněn",x:dayXP(d.n)+" z "+d.max+" XP, další den navazuješ."})});
+  if(isOn(30,"boss"))res.push({id:"boss",t:"Boss Fight zvládnut!",x:"Nový rekord. Zapiš si další cíl."});
+  return res;
+}
+function toast(t,x){
+  let c=document.getElementById("toasts");
+  if(!c){c=document.createElement("div");c.id="toasts";c.setAttribute("aria-live","polite");document.body.appendChild(c)}
+  const e=document.createElement("div");e.className="toast";e.innerHTML=`<b>${esc(t)}</b><span>${esc(x)}</span>`;
+  const kill=()=>{e.classList.add("out");setTimeout(()=>e.remove(),250)};
+  e.onclick=kill;c.appendChild(e);setTimeout(kill,7000);
+  try{if(navigator.vibrate)navigator.vibrate(40)}catch(_){}
+}
+function markSeen(announce){let n=0;achievements().forEach(a=>{if(!S.seen[a.id]){S.seen[a.id]=true;if(announce){toast(a.t,a.x);n++}}});return n}
+function nextNodes(){
+  const t=totals(),out=[];
+  Object.keys(BR).forEach(k=>{const th=NODE_TH.map(f=>Math.round(f*t.mx[k])),i=th.findIndex(v=>t.br[k]<v);
+    out.push({k,i,done:i<0,name:i<0?null:NODES[k][i][0],rem:i<0?0:th[i]-t.br[k]})});
+  return out;
+}
+const BR_HOW={sila:"cviky (5 b.), týdenní progres (30 b.), Boss Fight (100 b.)",kond:"procházky mezi sériemi (10 b.), cardio (20–35 b.), kroky (15 b.)",vyz:"jídelníček (30 b.), voda (10 b.), ISO Whey (5 b.)",reg:"strečink a regenerace (10–15 b.), spánek (10 b.), doplňky (10 b.)",disc:"rozcvička (5 b.), vážení a měření (10–30 b.), příprava jídla (5 b.), video (20 b.), Perfect Week (100 b.)"};
+
 /* ============ RENDER ============ */
 function renderHud(){
   const t=totals(),lv=LVF.map(f=>Math.round(f*t.max));
@@ -610,6 +664,7 @@ function renderHud(){
   document.getElementById("hud").innerHTML=
    `<div class="hud-row"><div class="lvl">Level ${L+1} · <b>${LEVELS[L]}</b></div><div class="small muted">${next?`do dalšího levelu ${next-t.sum} XP`:"maximální level"}</div></div>
     <div class="bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
+    ${(()=>{const nx=nextNodes().filter(x=>!x.done).sort((a,b)=>a.rem-b.rem)[0];return nx?`<div class="small muted">Nejbližší odemčení: <b style="color:${BR[nx.k].c}">${BR[nx.k].n}</b> · ${esc(nx.name)} (ještě ${nx.rem} b.)</div>`:""})()}
     <div class="stats">
      <div class="stat"><span class="eyebrow">XP celkem</span><b>${t.sum} / ${t.max}</b></div>
      <div class="stat"><span class="eyebrow">Série dní</span><b>${streak(tn)}</b></div>
@@ -634,11 +689,13 @@ function menuHtml(k,m0){
 function questRow(n,x){
   const key=n+":"+x.id,on=isOn(n,x.id),sk=!!S.skips[key],alt=S.alts[key]||"";
   const opts=x.k?(ALT[x.k]||[]):(x.opts||[]);
-  let body=`<label for="c_${x.id}">${esc(x.label)}<span class="sub">${x.sub?esc(x.sub)+" · ":""}${BR[x.br].n}${alt?` · <b style="color:var(--c-kond)">Varianta: ${esc(alt)}</b>`:""}</span></label>`;
+  let body=`<label for="c_${x.id}">${esc(x.k&&alt?alt:x.label)}<span class="sub">${x.k&&alt?"Podle plánu: "+esc(x.label)+" · ":""}${x.sub?esc(x.sub)+" · ":""}${BR[x.br].n}${alt&&!x.k?` · <b style="color:var(--c-kond)">Varianta: ${esc(alt)}</b>`:""}</span></label>`;
   if(x.k){
     body+=`<span class="cue muscle"><b>Cvičí:</b> ${esc(MUSC[x.k][0])}<br><span class="muted">Vedlejší: ${esc(MUSC[x.k][1])}</span></span><span class="cue">Jak na to: ${esc(EX[x.k][3])}</span><span class="cue">Dech: ${esc(EX[x.k][4])}</span>`;
-    const pl=prevLoad(n,x.k);
-    body+=`<div class="loadrow"><input class="load" type="text" inputmode="text" maxlength="40" data-k="${x.k}" placeholder="Váha (např. 60 kg × 12)" aria-label="Váha ${esc(EX[x.k][0])}" value="${esc(S.loads[n+":"+EX[x.k][0]]||"")}">${pl?`<span class="chip">Minule (den ${pl.m}): ${esc(pl.v)}</span>`:""}</div>`;
+    const pl=prevLoad(n,x),hs=histFor(n,x.k);
+    body+=`<div class="loadrow"><input class="load" type="text" inputmode="text" maxlength="40" data-k="${x.k}" placeholder="Váha (např. 60 kg × 12)" aria-label="Váha ${esc(EX[x.k][0])}" value="${esc(S.loads[n+":"+EX[x.k][0]]||"")}">${pl?`<span class="chip">Minule (den ${pl.m}${pl.alt?", "+esc(pl.alt):""}): ${esc(pl.v)}</span>`:""}</div>`;
+    let last=0;
+    body+=`<details class="hist"><summary>Historie vah a variant (${hs.length})</summary>${hs.length?hs.map(e=>{const hd=e.w!==last?`<div class="hw">Týden ${e.w}</div>`:"";last=e.w;return hd+`<div class="hl"><span class="muted">${DOW[e.date.getDay()]} ${fmt(e.date)} · den ${e.m}</span> ${e.alt?`<b>${esc(e.alt)}</b> · `:""}${e.v?esc(e.v):(e.sk?"vynecháno":e.on?"splněno, bez zápisu":"")}</div>`}).join(""):'<div class="small muted">Zatím žádný záznam. Po prvním zápisu se tu objeví přehled po týdnech.</div>'}</details>`;
   }
   if(opts.length){
     body+=`<details class="alt" ${alt?"open":""}><summary>${alt?"Varianta: "+esc(alt):(x.k?"Alternativa (chybí stroj, nechce se)":"Jiné cardio")}</summary><select class="altsel" data-id="${x.id}" aria-label="Varianta"><option value="">Podle plánu</option>${opts.map(o=>`<option ${o===alt?"selected":""}>${esc(o)}</option>`).join("")}</select></details>`;
@@ -666,6 +723,8 @@ function viewDay(){
    <div class="tip">${esc(TIPS[sel-1])}</div></div>`;
   h+=recoCard(sel);
   h+=`<div class="card"><h3>Postup dne krok za krokem</h3><ol class="steps">${stepsFor(d).map(x=>`<li>${esc(x)}</li>`).join("")}</ol></div>`;
+  if(d.type!=="rest"){const off=dayOff(sel);
+    h+=`<div class="card ${off?"offcard":""}"><div class="row"><div style="flex:1;min-width:0"><b>${off?"Trénink je označen jako vynechaný":"Dnes necvičím"}</b><div class="small muted">${off?"Tréninkové mise mají ✗. Jídlo, doplňky a spánek počítáš dál. Když nakonec půjdeš, klepni na Vrátit zpět.":"Jedním klepnutím označíš celý trénink dne jako vynechaný (✗)."}</div></div><button id="offb">${off?"Vrátit zpět":"Volný den (vynecháno)"}</button></div></div>`}
   h+=`<div class="card"><h3 style="margin-bottom:2px">Mise dne (XP)</h3><p class="small muted" style="margin:0 0 6px">✓ splněno, ✗ nesplněno. Do pole u cviku piš váhu, kterou zvedáš.</p>`+d.q.map(x=>questRow(sel,x)).join("")+`</div>`;
   if([1,8,15,22,29].includes(sel)){
     h+=`<div class="card"><h3>Zápis váhy</h3><div class="row" style="margin-top:8px"><input type="number" step="0.1" id="wt" value="${S.weights[sel]||""}" placeholder="kg" aria-label="Váha v kilogramech"><span class="small muted">ráno, na lačno, po toaletě, vždy ve středu.</span></div></div>`;
@@ -677,6 +736,7 @@ function viewDay(){
   V.querySelector("#nx").onclick=()=>{sel++;render()};
   V.querySelector("#tdy").onclick=()=>{sel=Math.max(1,Math.min(30,todayN()));render()};
   const rr=fn=>{const y=window.scrollY;fn();persist();render();window.scrollTo(0,y)};
+  const ob=V.querySelector("#offb");if(ob)ob.onclick=()=>rr(()=>{const off=dayOff(sel);trainQ(sel).forEach(x=>{const k=sel+":"+x.id;if(off)delete S.skips[k];else{S.skips[k]=true;S.checks[k]=false}})});
   V.querySelectorAll('.q input[type=checkbox]').forEach(i=>i.onchange=()=>rr(()=>{const k=sel+":"+i.dataset.id;S.checks[k]=i.checked;if(i.checked)delete S.skips[k]}));
   V.querySelectorAll('.q .x').forEach(b=>b.onclick=()=>rr(()=>{const k=sel+":"+b.dataset.id;if(S.skips[k])delete S.skips[k];else{S.skips[k]=true;S.checks[k]=false}}));
   V.querySelectorAll('.altsel').forEach(s=>s.onchange=()=>{const k=sel+":"+s.dataset.id;if(s.value)S.alts[k]=s.value;else delete S.alts[k];persist();const y=window.scrollY;render();window.scrollTo(0,y)});
@@ -689,7 +749,7 @@ function viewStart(){
    <li>Záložka <b>Den</b> je tvůj denní postup. Nahoře vidíš, co je dnes za den a co dělat krok za krokem.</li>
    <li>Pod postupem jsou <b>Mise dne</b>. Splněnou odškrtni ✓ a získáš XP. Co nesplníš, označ ✗.</li>
    <li>U cviku piš do pole <b>kolik zvedáš</b> (např. 60 kg × 12, 10, 8). Příště uvidíš, co jsi zvedal minule.</li>
-   <li>Chybí stroj nebo se nechce? U cviku rozklikni <b>Alternativu</b>, vyber náhradu a odškrtni ✓. XP dostaneš stejné.</li>
+   <li>Chybí stroj nebo se nechce? U cviku rozklikni <b>Alternativu</b>, vyber náhradu a odškrtni ✓. XP dostaneš stejné a plán i historie vah zůstanou. Nemůžeš trénovat? Nahoře v dni je tlačítko <b>Volný den (vynecháno)</b>.</li>
    <li>U každého cviku je <b>Jak na to</b> a <b>Dech</b> (kdy nadechnout a vydechnout).</li>
    <li>Pod misemi je <b>dnešní jídelník</b> o šesti jídlech. Doplňky jsou u jídel fialově.</li>
    <li>Každou středu ráno zapiš <b>váhu</b>. Tam se ukáže i postup k 85 kg.</li>
@@ -708,7 +768,7 @@ function viewStart(){
    document.getElementById("skf").onclick=()=>{syncKey="";try{localStorage.removeItem(KEY+"_sk")}catch(e){}setSv("Synchronizace vypnuta, postup zůstává v zařízení");viewStart()}}
   const bk=document.getElementById("bk"),bm=document.getElementById("bkm");
   document.getElementById("bkx").onclick=async()=>{bk.value=JSON.stringify(S);bk.select();let ok=false;try{await navigator.clipboard.writeText(bk.value);ok=true}catch(e){}bm.textContent=ok?"Zkopírováno do schránky.":"Text označ a zkopíruj."};
-  document.getElementById("bki").onclick=()=>{try{const o=norm(JSON.parse(bk.value));if(!o||typeof JSON.parse(bk.value).checks!=="object")throw 0;SECS.forEach(sec=>Object.assign(S[sec],o[sec]));persist();bm.textContent="Načteno ✓ (hodnoty ze zálohy se přidaly k tomu, co už v aplikaci je)";render()}catch(e){bm.textContent="Tohle není platná záloha."}};
+  document.getElementById("bki").onclick=()=>{try{const o=norm(JSON.parse(bk.value));if(!o||typeof JSON.parse(bk.value).checks!=="object")throw 0;SECS.forEach(sec=>Object.assign(S[sec],o[sec]));markSeen(false);persist();bm.textContent="Načteno ✓ (hodnoty ze zálohy se přidaly k tomu, co už v aplikaci je)";render()}catch(e){bm.textContent="Tohle není platná záloha."}};
 }
 function viewPlan(){
   let h=`<div class="card"><h2>Mapa 30 dní</h2><p class="small muted" style="margin-top:0">Pruh dole ukazuje splnění dne, červené ✗ počet nesplněných misí. Klepni na den a otevři ho.</p><div class="grid30">`;
@@ -740,7 +800,7 @@ function viewTren(){
 function viewJidlo(){
   let h=`<div class="card"><h2>Jídelníčky</h2><p class="small muted" style="margin-top:0">Šest jídel: snídaně, svačina, oběd, svačina, večeře, 2. večeře. Rozpis: nohy jídelník 2 · fullbody B a Boss Fight 1B · ostatní tréninky 1A · volné dny a neděle 3. Průměr za 30 dní cca ${Math.round(DAYS.reduce((q,d)=>q+dayMenu(d).kcal,0)/30)} kcal a ${Math.round(DAYS.reduce((q,d)=>q+dayMenu(d).p,0)/30)} g bílkovin denně.</p>`;
   Object.keys(M).forEach(k=>{h+=`<details data-k="m${k}" ${open.has("m"+k)?"open":""}><summary>${esc(M[k].n)} · ≈ ${M[k].kcal} kcal</summary>${menuHtml(k)}</details>`});
-  h+=`</div><div class="card"><h2>Pravidla jídla</h2><ul class="clean">${PRAVIDLA_JIDLO.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>
+  h+=`</div><div class="card"><h2>Pravidla jídla</h2><ul class="clean">${PRAVIDLA_JIDLO.map(x=>`<li>${esc(x.replace("{{AVG}}",String(Math.round(DAYS.reduce((q,d)=>q+dayMenu(d).kcal,0)/30)).replace(/(\d)(\d{3})$/,"$1 $2")))}</li>`).join("")}</ul></div>
   <div class="card"><h2>Nákup</h2><div class="scroll"><table><tr><th>Co</th>${SHOP_COLS.map(c=>`<th>${esc(c)}</th>`).join("")}</tr>${shopRows().map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</table></div><p class="small muted">Množství jsou orientační, maso syrové, rýže suchá. O Vánocích nakup dopředu, obchody budou zavřené.</p></div>`;
   document.getElementById("view").innerHTML=h;bindDetails();
 }
@@ -780,12 +840,14 @@ function viewRegen(){
    <li>Tmavá moč a extrémní slabost po tréninku (vzácný stav, může jít o rozpad svalu).</li></ul></div>`;
 }
 function viewSkill(){
-  const t=totals();
-  let h=`<div class="card"><h2>Skill tree</h2><p class="small muted" style="margin-top:0">Každá splněná mise dává XP do své větve. Když větev dosáhne bodů, uzel se odemkne.</p></div><div class="tree">`;
+  const t=totals(),nn=nextNodes();
+  const unlocked=Object.keys(BR).reduce((a,k)=>a+NODE_TH.filter(f=>t.br[k]>=Math.round(f*t.mx[k])).length,0);
+  let h=`<div class="card"><h2>Skill tree</h2><p class="small muted" style="margin-top:0">Každá splněná mise dává XP do své větve. Když větev dosáhne bodů, uzel se odemkne a ozve se oznámení. Odemčeno ${unlocked} z 20 uzlů.</p>
+   <h3 style="margin-top:10px">Nejbližší odemčení</h3><ul class="clean">${nn.map(x=>x.done?`<li><b style="color:${BR[x.k].c}">${BR[x.k].n}</b>: všechny uzly odemčeny</li>`:`<li><b style="color:${BR[x.k].c}">${BR[x.k].n}</b>: ${esc(x.name)} za ${x.rem} b.</li>`).join("")}</ul></div><div class="tree">`;
   Object.keys(BR).forEach(k=>{
-    const pts=t.br[k],mx=t.mx[k],th=[.15,.4,.65,.9].map(f=>Math.round(f*mx));
-    h+=`<div class="card branch"><div class="dayhead"><h3 style="color:${BR[k].c}">${BR[k].n}</h3><span class="chip">${pts} / ${mx} bodů</span></div><div class="pill"><i style="width:${Math.round(pts/mx*100)}%;background:${BR[k].c}"></i></div><div class="nodes">`+
-    NODES[k].map((n,i)=>`<div class="node ${pts>=th[i]?"on":""}"><b>${pts>=th[i]?"Odemčeno · ":"Zamčeno · "}${esc(n[0])} <span class="muted small">(${th[i]} b.)</span></b><span class="small">${esc(n[1])}</span></div>`).join("")+`</div></div>`;});
+    const pts=t.br[k],mx=t.mx[k],th=NODE_TH.map(f=>Math.round(f*mx));
+    h+=`<div class="card branch"><div class="dayhead"><h3 style="color:${BR[k].c}">${BR[k].n}</h3><span class="chip">${pts} / ${mx} bodů</span></div><div class="pill"><i style="width:${Math.round(pts/mx*100)}%;background:${BR[k].c}"></i></div><p class="small muted" style="margin:6px 0">Body získáš: ${esc(BR_HOW[k])}.</p><div class="nodes">`+
+    NODES[k].map((n,i)=>`<div class="node ${pts>=th[i]?"on":""}"><b>${pts>=th[i]?"Odemčeno · ":"Zamčeno · "}${esc(n[0])} <span class="muted small">(${th[i]} b.${pts>=th[i]?"":", ještě "+(th[i]-pts)})</span></b><span class="small">${esc(n[1])}</span></div>`).join("")+`</div></div>`;});
   h+=`</div><div class="card"><h3>Levely</h3><ul class="clean">${LEVELS.map((n,i)=>`<li>Level ${i+1} · ${n}: ${Math.round(LVF[i]*t.max)} XP</li>`).join("")}</ul><p class="small muted">Perfect Week: +100 XP do Disciplíny, když každý den týdne (pondělí až neděle) splníš aspoň 80 % misí.</p></div>`;
   document.getElementById("view").innerHTML=h;
 }
@@ -798,7 +860,7 @@ function render(){
 
 /* ============ BOOT ============ */
 (function(){
-  const l=lsGet();if(l)S=norm(l);snapInit();
+  const l=lsGet();if(l)S=norm(l);markSeen(false);snapInit();
   const tn=todayN();sel=tn>=1&&tn<=30?tn:(tn>30?30:1);
   view="day";
   render();
@@ -813,12 +875,11 @@ function render(){
     try{
       dbDoc=db.doc("tracker/v2");
       const snap=await dbDoc.get();
-      if(snap.exists){const d=snap.data();if(d&&d.checks){S=norm(JSON.parse(JSON.stringify(d)));snapInit();lsSet();cloud=true;setSv("Načteno z tvého účtu ✓");render();}}
+      if(snap.exists){const d=snap.data();if(d&&d.checks){S=norm(JSON.parse(JSON.stringify(d)));markSeen(false);snapInit();lsSet();cloud=true;setSv("Načteno z tvého účtu ✓");render();}}
       else if(!snap.metadata||!snap.metadata.fromCache){cloud=true;if(Object.keys(S.checks).length||Object.keys(S.weights).length)persist();else setSv("Postup se ukládá automaticky do tvého účtu.");}
     }catch(e){dbDoc=null}
   }).catch(()=>{});}
 })();
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")&&!/claude/.test(location.hostname)){navigator.serviceWorker.register("sw.js").catch(()=>{})}
 </script>
-
 </body></html>
