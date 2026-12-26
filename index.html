@@ -142,14 +142,20 @@ const BR={sila:{n:"Síla",c:"var(--c-sila)"},kond:{n:"Kondice",c:"var(--c-kond)"
 const DOW=["Ne","Po","Út","St","Čt","Pá","So"];
 const START=new Date(2026,11,16,12,0,0);
 /* A, B1, B2 = fullbody (trenér), NOHY / ZADA / PRSA = varianty tréninku C (split), R volno, C kompenzační cardio */
-const SCHED="A,R,B1,R,A,R,B2,R,A,R,C,NOHY,ZADA,R,PRSA,R,R,B1,C,R,NOHY,ZADA,R,PRSA,B2,C,NOHY,ZADA,R,BOSS".split(",");
-const weekOf=n=>n<=5?1:n<=12?2:n<=19?3:n<=26?4:5;
+const SCHED="A,R,B1,R,A,R,B2,R,A,R,C,NOHY,ZADA,R,PRSA,R,R,B1,C,R,NOHY,ZADA,R,PRSA,B2,C,NOHY,ZADA,R,BOSS,R,PRSA,C,A,R,NOHY,R,ZADA,PRSA,C,B1,R,A,R,NOHY,ZADA,C,PRSA,R,B2,R,NOHY,ZADA,C,ZADA,R,A,R,PRSA,NOHY,C,NOHY,R,ZADA,PRSA,R,BOSS".split(",");
+const weekOf=n=>n<=5?1:n<=12?2:n<=19?3:n<=26?4:Math.ceil((n-26)/7)+4;
+const NDAYS=SCHED.length;
 const WEEKS=[
  {n:"Týden 1 · Seznámení",g:"Fullbody A a B obden, den trénink a den volno. Učíš se techniku a hledáš pracovní váhy, rezerva 2–3 opakování, žádné selhání."},
  {n:"Týden 2 · Základ a Vánoce",g:"Obden fullbody B a A (24. 12. jen dopoledne). Pak dva dny zavřeno a v neděli 27. 12. začíná split (varianty C). Poslední dvě série do vyčerpání."},
  {n:"Týden 3 · Split a Silvestr",g:"Nohy, záda a prsa, v sobotu fullbody B. Nejvýš dva tréninky po sobě, 1. 1. zavřeno. Překonej minulý týden o opakování nebo 2 kg."},
  {n:"Týden 4 · Vrchol",g:"Split znovu, v pátek prsa a v sobotu fullbody B (dva dny po sobě). Cíl je překonat týden 3 aspoň u dvou cviků."},
- {n:"Finále",g:"Po–út nohy a záda, středa měření, čtvrtek Boss Fight."}];
+ {n:"Týden 5 · Boss Fight",g:"Po nohy, út záda, středa vážení, čtvrtek Boss Fight, v sobotu prsa. Od pátku začíná 2. blok."},
+ {n:"Týden 6 · Nový blok",g:"Po Boss Fightu začíná 2. blok. Tréninky 4× týdně, začni s váhami z Boss Fightu a přidávej opakování. Nesedí ti to kvůli tělocviku nebo fotbalu? Použij Volný den."},
+ {n:"Týden 7 · Progres",g:"Cíl: +2 kg nebo +1–2 opakování u hlavních cviků. Fotbalové tréninky a hodiny TV počítej do celkové únavy, v případě potřeby vynech nejméně důležitý trénink."},
+ {n:"Týden 8 · Vrchol bloku",g:"Nejtěžší týden bloku. Poslední dvě série do vyčerpání s čistou technikou, překonej týden 7 aspoň u dvou cviků."},
+ {n:"Týden 9 · Odlehčení",g:"Lehčí týden: u každého cviku o 1 sérii méně a rezerva 3 opakování. Tělo se zotaví před finále a síla pak vyskočí."},
+ {n:"Týden 10 · Finále",g:"Po nohy, st záda, čt prsa, pátek volno a měření, v sobotu 20. 2. Boss Fight. Potom přejdeš na 3× týdně."}];
 /* cviky: [název, série, pauza, jak na to, dýchání] */
 const EX={
  drepy:["Dřepy","4×12–15 (+1 rozcvičovací série)","2:00","Nohy na šířku ramen, špičky mírně ven. Sedni mezi kolena, záda rovná, hrudník nahoru, do paralely nebo níž. Vytlač přes paty.","Nádech nahoře, zpevni břicho a jeď dolů. Výdech při vytlačení nahoru (u těžké série až po nejtěžším místě). Dech nezadržuj."],
@@ -338,12 +344,13 @@ Object.keys(MR).forEach(k=>{
  ["kcal","p","s","t"].forEach(q=>b[q]=Math.round(vs.reduce((a,x)=>a+x[q],0)/3));
  M[k]=b});
 /* nákup se počítá z jídelníčků pro dané dny (indexy 0–29, od do) */
-const SHOP_COLS=["18.–20. 12.","21.–27. 12.","28. 12.–3. 1.","4.–10. 1.","11.–14. 1."];
-const SHOP_RANGES=[[2,5],[5,12],[12,19],[19,26],[26,30]];
+const SHOP_BLOCKS=[
+ {cols:["18.–20. 12.","21.–27. 12.","28. 12.–3. 1.","4.–10. 1.","11.–17. 1."],r:[[2,5],[5,12],[12,19],[19,26],[26,33]]},
+ {cols:["18.–24. 1.","25.–31. 1.","1.–7. 2.","8.–14. 2.","15.–20. 2."],r:[[33,40],[40,47],[47,54],[54,61],[61,67]]}];
 function shopTotals(a,b){const c={};
  for(let i=a;i<b;i++)rawMeals(DAYS[i].menu,DAYS[i].snk).forEach(m=>{if(typeof m[1]==="string")return;m[1].forEach(it=>{if(typeof it==="string")return;const f=FOOD[it[0]];c[f[5]]=(c[f[5]]||0)+it[1]*f[6]})});
  return c}
-function shopRows(){
+function shopRows(bi){const SHOP_RANGES=SHOP_BLOCKS[bi].r;
  const kg=g=>(Math.ceil(g/100)/10).toString().replace(".",",")+" kg",gr=(g,st)=>(Math.ceil(g/st)*st)+" g",pc=n=>Math.ceil(n-1e-9)+" ks";
  const T=SHOP_RANGES.map(r=>shopTotals(r[0],r[1]));
  const row=(name,fn)=>[name,...T.map(t=>fn(t))];
@@ -418,6 +425,9 @@ const TIPS=[
  "Záda + biceps. Poslední split trénink, zítra měření a pak Boss Fight.",
  "Finále: ráno váha, obvody a 3 fotky (porovnej se dnem 1). Volno před Boss Fightem.",
  "Boss Fight. Trénink A s cílem překonat rekord v dřepech, shybech a tlaku na prsa. Zapiš si další cíl."];
+const TIP2={A:"Fullbody A. Zapiš si váhy všech cviků a porovnej s minulým týdnem.",B1:"Fullbody B (zákopy). Dnes je cíl technika a o opakování víc než minule.",B2:"Fullbody B (hip thrust). Nahoře stiskni hýždě na 1 s.",NOHY:"Nohy + ramena. Delší pauzy u dřepů a legpressu. Jídelník 2.",ZADA:"Záda + biceps. Lopatky dolů a dozadu, žádné houpání.",PRSA:"Prsa + triceps + core. Tlak s jednoručkami pomalu dolů, nahoře nezamykej lokty.",C:"Lehké cardio 40 min, tempo, při kterém jde mluvit. Pak strečink.",R:"Volno. Foam roller, chůze, voda. Volitelně bazén (20–30 min lehkého plavání) a vířivka 10 min.",BOSS:"Boss Fight. Trénink A na rekordy v dřepu, shybech a tlaku na prsa. Pak 3× týdně."};
+DAYS_TIPS();
+function DAYS_TIPS(){for(let n=31;n<=NDAYS;n++){const c=SCHED[n-1];let t=TIP2[c];if(n%7===1)t="Vážení a "+t.charAt(0).toLowerCase()+t.slice(1);if(n===31)t="Nový blok začíná. Volno po Boss Fightu, vyspi se a doplň zásoby. Volitelně bazén a vířivka.";if(n===66)t="Finále: ráno váha (už včera), obvody a 3 fotky, porovnej se dnem 1 a 29. Volno před Boss Fightem.";if(n>=55&&n<=61&&c!=="R"&&c!=="C")t+=" Odlehčený týden: o 1 sérii méně, rezerva 3 opakování.";TIPS[n-1]=t}}
 const LEVELS=["Rekrut","Učeň","Bojovník","Gladiátor","Veterán","Titán","Legenda"];
 const LVF=[0,.06,.16,.30,.46,.63,.80];
 const NODES={
@@ -456,9 +466,10 @@ const GYMDAYS=DAYS.filter(d=>d.type==="gym").map(d=>d.n);
 function questsFor(d){
   const n=d.n,q=[];
   const add=(id,label,xp,br,sub,extra)=>q.push(Object.assign({id,label,xp,br,sub},extra||{}));
-  if([1,8,15,22,29].includes(n))add("weigh","Ranní vážení na lačno a zápis (políčko níže)",10,"disc");
+  if(n%7===1)add("weigh","Ranní vážení na lačno a zápis (políčko níže)",10,"disc");
   if(n===1)add("measure","Start: obvody (pas, hruď, paže, stehno) + 3 fotky",30,"disc");
-  if(n===29)add("measure2","Finále: obvody + 3 fotky (porovnej se dnem 1)",30,"disc");
+  if(n===29)add("measure2","Finále 1. bloku: obvody + 3 fotky (porovnej se dnem 1)",30,"disc");
+  if(n===66)add("measure3","Finále: obvody + 3 fotky (porovnej se dnem 1 a 29)",30,"disc");
   if(d.type==="gym"){
     add("warm","Rozcvička: 5 min chůze a dynamický strečink",5,"disc");
     SES[d.ses].ex.forEach((k,i)=>add("e"+i,EX[k][0],5,"sila",EX[k][1]+" · pauza "+EX[k][2],{k:k}));
@@ -467,7 +478,7 @@ function questsFor(d){
     add("stretch","Statický strečink po tréninku (10 min)",10,"reg");
     const gw=GYMDAYS.filter(g=>weekOf(g)===d.week);
     if(gw[0]===n)add("video","Natoč jednu sérii a pošli trenérovi",20,"disc");
-    if(d.week>=2&&d.week<=4&&gw[gw.length-1]===n)add("prog","Překonal jsi aspoň 2 cviky (+opakování nebo +2 kg)",30,"sila");
+    if(d.week>=2&&d.week!==5&&d.week!==9&&d.week!==10&&gw[gw.length-1]===n)add("prog","Překonal jsi aspoň 2 cviky (+opakování nebo +2 kg)",30,"sila");
     if(d.code==="BOSS")add("boss","Boss Fight: nový rekord v dřepu, shybech a tlaku na prsa",100,"sila");
   } else if(d.type==="cardio"){
     add("cardio","Lehké cardio 40 min (kolo, běh, svižná chůze)",35,"kond","tep, při kterém jde mluvit",{opts:CARDIO_OPTS});
@@ -497,6 +508,7 @@ function stepsFor(d){
     s.push("Cardio 25 min (cca 220 kcal), dýchej zhluboka, tempo rovnoměrné.");
     s.push("Statický strečink 10 min, každou polohu 20–30 s.");
     s.push(d.menu==="2"?"Ihned po tréninku: svačina s ISO Whey, ovesnými vločkami a banánem.":"Do 30 min po tréninku: svačina s banánem nebo kiwi a 1 odměrkou ISO Whey ve vodě.");
+    s.push("Volitelně sauna 10–15 min (1–2 kola), mezi koly pij vodu. Nechoď, když ti není dobře nebo jsi dehydrovaný. Počítá se jako regenerace a XP se nemění.");
     s.push("60 min po cardiu večeře (hlavní jídlo po tréninku). Později 2. večeře, doplňky a před spaním ZMA.");
   } else if(d.type==="cardio"){
     s.push("Dopoledne svačina. Odpoledne svačina s ISO Whey.");
@@ -506,6 +518,7 @@ function stepsFor(d){
   } else {
     s.push("Přes den 10–12 tis. kroků (běžný pohyb se počítá).");
     s.push("10–15 min regenerace: foam roller na bolavé partie a strečink (viz doporučení níže a záložku Regenerace).");
+    s.push("Volitelně bazén (20–30 min lehkého plavání) a vířivka 10 min. Je to regenerace navíc, XP se nemění.");
     s.push("Odpoledne svačina s 1 odměrkou ISO Whey.");
     s.push("Večer večeře, 2. večeře, doplňky a před spaním ZMA.");
   }
@@ -513,6 +526,8 @@ function stepsFor(d){
   return s;
 }
 const dayBanner={
+ 31:"Začíná 2. blok (do 20. 2.). Tréninky zůstávají 4× týdně, nejvýš 2 po sobě. Když máš ten den fotbal nebo hodiny TV a jsi unavený, použij Volný den.",
+ 67:"Finální Boss Fight. Po něm přejdeš na 3× týdně. Řekni a upravíme plán.",
  3:"Plán: den trénink, den volno, střídáš fullbody A a B s tréninky C (nohy, záda, prsa). Posilovna max 4× týdně a nejvýš 2 dny po sobě. Když tě bolí všechno, dej u cviků o 1 sérii méně a nech si rezervu 3 opakování.",
  5:"Dnes je neděle. Pokud má posilovna zavřeno nebo zkrácenou dobu, prohoď dnešek s pondělkem (den 6).",
  9:"Štědrý den: posilovna je otevřená jen do 12:00. Trénuj dopoledne. Večer si dej sváteční večeři bez výčitek a ostatní jídla drž.",
@@ -588,11 +603,12 @@ const trainQ=n=>DAYS[n-1].q.filter(x=>TRAIN_ID.test(x.id));
 const dayOff=n=>{const q=trainQ(n);return q.length>0&&q.every(x=>S.skips[n+":"+x.id])};
 function dayXP(n){return DAYS[n-1].q.reduce((a,x)=>a+(isOn(n,x.id)?x.xp:0),0)}
 function skipCount(n){return DAYS[n-1].q.filter(x=>S.skips[n+":"+x.id]).length}
-function perfect(w){const ds=DAYS.filter(d=>d.week===w);return w<=4&&ds.length>0&&ds.every(d=>dayXP(d.n)>=.8*d.max)}
+const NW=DAYS[DAYS.length-1].week;
+function perfect(w){const ds=DAYS.filter(d=>d.week===w);return w<=NW&&ds.length>0&&ds.every(d=>dayXP(d.n)>=.8*d.max)}
 function totals(){
   const br={sila:0,kond:0,vyz:0,reg:0,disc:0},mx={sila:0,kond:0,vyz:0,reg:0,disc:0};
   DAYS.forEach(d=>d.q.forEach(x=>{mx[x.br]+=x.xp;if(isOn(d.n,x.id))br[x.br]+=x.xp;}));
-  for(let w=1;w<=4;w++){mx.disc+=100;if(perfect(w))br.disc+=100;}
+  for(let w=1;w<=NW;w++){mx.disc+=100;if(perfect(w))br.disc+=100;}
   const sum=Object.values(br).reduce((a,b)=>a+b,0),max=Object.values(mx).reduce((a,b)=>a+b,0);
   return {br,mx,sum,max};
 }
@@ -632,9 +648,10 @@ function achievements(){
   Object.keys(BR).forEach(k=>{const th=NODE_TH.map(f=>Math.round(f*t.mx[k]));
     NODES[k].forEach((n,i)=>{if(t.br[k]>=th[i])res.push({id:"n:"+k+":"+i,t:"Odemčen uzel: "+n[0],x:BR[k].n+": "+n[1]})})});
   LVF.forEach((f,i)=>{const v=Math.round(f*t.max);if(i>0&&t.sum>=v)res.push({id:"l:"+i,t:"Nový level: "+LEVELS[i],x:"Level "+(i+1)+", máš "+t.sum+" XP."})});
-  for(let w=1;w<=4;w++)if(perfect(w))res.push({id:"pw:"+w,t:"Perfect Week "+w+"!",x:"Každý den týdne aspoň 80 %. +100 XP do Disciplíny."});
+  for(let w=1;w<=NW;w++)if(perfect(w))res.push({id:"pw:"+w,t:"Perfect Week "+w+"!",x:"Každý den týdne aspoň 80 %. +100 XP do Disciplíny."});
   DAYS.forEach(d=>{if(d.max>0&&dayXP(d.n)>=.8*d.max)res.push({id:"d:"+d.n,t:"Den "+d.n+" splněn",x:dayXP(d.n)+" z "+d.max+" XP, další den navazuješ."})});
   if(isOn(30,"boss"))res.push({id:"boss",t:"Boss Fight zvládnut!",x:"Nový rekord. Zapiš si další cíl."});
+  if(isOn(67,"boss"))res.push({id:"boss2",t:"Finální Boss Fight zvládnut!",x:"Dokončil jsi celou cestu. Teď 3× týdně."});
   return res;
 }
 function toast(t,x){
@@ -659,7 +676,7 @@ function renderHud(){
   const t=totals(),lv=LVF.map(f=>Math.round(f*t.max));
   let L=0;lv.forEach((v,i)=>{if(t.sum>=v)L=i});
   const next=lv[L+1],cur=lv[L],pct=next?Math.min(100,Math.round((t.sum-cur)/(next-cur)*100)):100;
-  const tn=Math.min(30,Math.max(0,todayN()));
+  const tn=Math.min(NDAYS,Math.max(0,todayN()));
   const w=latestWeight(),wp=Math.max(0,Math.min(100,Math.round((96-w)/(96-85)*100)));
   document.getElementById("hud").innerHTML=
    `<div class="hud-row"><div class="lvl">Level ${L+1} · <b>${LEVELS[L]}</b></div><div class="small muted">${next?`do dalšího levelu ${next-t.sum} XP`:"maximální level"}</div></div>
@@ -672,7 +689,7 @@ function renderHud(){
      <div class="stat"><span class="eyebrow">Cíl 85 kg</span><b>${wp} %</b></div>
     </div>`;
 }
-const TABS=[["start","Start"],["day","Den"],["plan","30 dní"],["tren","Tréninky"],["jidlo","Jídlo"],["supl","Protein a doplňky"],["regen","Regenerace"],["skill","Skill tree"]];
+const TABS=[["start","Start"],["day","Den"],["plan","Mapa dnů"],["tren","Tréninky"],["jidlo","Jídlo"],["supl","Protein a doplňky"],["regen","Regenerace"],["skill","Skill tree"]];
 function renderTabs(){
   const el=document.getElementById("tabs");
   el.innerHTML=TABS.map(([k,l])=>`<button data-v="${k}" class="${view===k?"on":""}">${l}</button>`).join("");
@@ -716,9 +733,9 @@ function recoCard(n){
 function viewDay(){
   const d=DAYS[sel-1],tn=todayN(),w=WEEKS[d.week-1];
   const xp=dayXP(sel);
-  let h=`<div class="row"><button id="pv" ${sel<=1?"disabled":""}>‹ Předchozí</button><div class="sp"></div><button id="tdy">Dnes</button><div class="sp"></div><button id="nx" ${sel>=30?"disabled":""}>Další ›</button></div>`;
+  let h=`<div class="row"><button id="pv" ${sel<=1?"disabled":""}>‹ Předchozí</button><div class="sp"></div><button id="tdy">Dnes</button><div class="sp"></div><button id="nx" ${sel>=NDAYS?"disabled":""}>Další ›</button></div>`;
   if(dayBanner[sel])h+=`<div class="banner"><b>Pozor.</b> ${esc(dayBanner[sel])}</div>`;
-  h+=`<div class="card"><div class="dayhead"><div><div class="eyebrow">Den ${sel} z 30 · ${DOW[d.dow]} ${fmt(d.date)} · ${esc(phaseOf(sel))}</div><h2 style="margin-top:4px">${esc(typeLabel(d))}</h2></div><span class="chip xp">${xp} / ${d.max} XP</span></div>
+  h+=`<div class="card"><div class="dayhead"><div><div class="eyebrow">Den ${sel} z ${NDAYS} · ${DOW[d.dow]} ${fmt(d.date)} · ${esc(phaseOf(sel))}</div><h2 style="margin-top:4px">${esc(typeLabel(d))}</h2></div><span class="chip xp">${xp} / ${d.max} XP</span></div>
    <p class="small muted" style="margin:8px 0">${esc(w.g)}</p>
    <div class="tip">${esc(TIPS[sel-1])}</div></div>`;
   h+=recoCard(sel);
@@ -726,7 +743,7 @@ function viewDay(){
   if(d.type!=="rest"){const off=dayOff(sel);
     h+=`<div class="card ${off?"offcard":""}"><div class="row"><div style="flex:1;min-width:0"><b>${off?"Trénink je označen jako vynechaný":"Dnes necvičím"}</b><div class="small muted">${off?"Tréninkové mise mají ✗. Jídlo, doplňky a spánek počítáš dál. Když nakonec půjdeš, klepni na Vrátit zpět.":"Jedním klepnutím označíš celý trénink dne jako vynechaný (✗)."}</div></div><button id="offb">${off?"Vrátit zpět":"Volný den (vynecháno)"}</button></div></div>`}
   h+=`<div class="card"><h3 style="margin-bottom:2px">Mise dne (XP)</h3><p class="small muted" style="margin:0 0 6px">✓ splněno, ✗ nesplněno. Do pole u cviku piš váhu, kterou zvedáš.</p>`+d.q.map(x=>questRow(sel,x)).join("")+`</div>`;
-  if([1,8,15,22,29].includes(sel)){
+  if(sel%7===1){
     h+=`<div class="card"><h3>Zápis váhy</h3><div class="row" style="margin-top:8px"><input type="number" step="0.1" id="wt" value="${S.weights[sel]||""}" placeholder="kg" aria-label="Váha v kilogramech"><span class="small muted">ráno, na lačno, po toaletě, vždy ve středu.</span></div></div>`;
   }
   h+=`<div class="card"><h3>Dnešní jídlo: ${esc(M[d.menu].n)}</h3>${menuHtml(d.menu,dayMenu(d))}
@@ -734,7 +751,7 @@ function viewDay(){
   const V=document.getElementById("view");V.innerHTML=h;
   V.querySelector("#pv").onclick=()=>{sel--;render()};
   V.querySelector("#nx").onclick=()=>{sel++;render()};
-  V.querySelector("#tdy").onclick=()=>{sel=Math.max(1,Math.min(30,todayN()));render()};
+  V.querySelector("#tdy").onclick=()=>{sel=Math.max(1,Math.min(NDAYS,todayN()));render()};
   const rr=fn=>{const y=window.scrollY;fn();persist();render();window.scrollTo(0,y)};
   const ob=V.querySelector("#offb");if(ob)ob.onclick=()=>rr(()=>{const off=dayOff(sel);trainQ(sel).forEach(x=>{const k=sel+":"+x.id;if(off)delete S.skips[k];else{S.skips[k]=true;S.checks[k]=false}})});
   V.querySelectorAll('.q input[type=checkbox]').forEach(i=>i.onchange=()=>rr(()=>{const k=sel+":"+i.dataset.id;S.checks[k]=i.checked;if(i.checked)delete S.skips[k]}));
@@ -753,7 +770,7 @@ function viewStart(){
    <li>U každého cviku je <b>Jak na to</b> a <b>Dech</b> (kdy nadechnout a vydechnout).</li>
    <li>Pod misemi je <b>dnešní jídelník</b> o šesti jídlech. Doplňky jsou u jídel fialově.</li>
    <li>Každou středu ráno zapiš <b>váhu</b>. Tam se ukáže i postup k 85 kg.</li>
-   <li>Záložka <b>30 dní</b> je mapa měsíce a <b>Skill tree</b> ukazuje, jak ti rostou větve.</li>
+   <li>Záložka <b>Mapa dnů</b> je mapa celého plánu (do 20. 2.) a <b>Skill tree</b> ukazuje, jak ti rostou větve.</li>
    <li>Postup se <b>ukládá automaticky</b>, pod hlavním panelem vidíš „Uloženo ✓“.</li></ol></div>
   <div class="card"><h2>Slovníček</h2><dl class="dl">${GLOS.map(g=>`<dt>${esc(g[0])}</dt><dd>${esc(g[1])}</dd>`).join("")}</dl></div>
   ${SYNC?`<div class="card"><h2>Synchronizace mezi zařízeními</h2><p class="small muted" style="margin-top:0">${syncKey?"Synchronizace je zapnutá. Postup se propisuje na server, kdykoli jsi online.":"Zadej klíč, který jsi nastavil na Vercelu (SYNC_KEY). Na každém zařízení použij stejný."}</p>
@@ -771,7 +788,7 @@ function viewStart(){
   document.getElementById("bki").onclick=()=>{try{const o=norm(JSON.parse(bk.value));if(!o||typeof JSON.parse(bk.value).checks!=="object")throw 0;SECS.forEach(sec=>Object.assign(S[sec],o[sec]));markSeen(false);persist();bm.textContent="Načteno ✓ (hodnoty ze zálohy se přidaly k tomu, co už v aplikaci je)";render()}catch(e){bm.textContent="Tohle není platná záloha."}};
 }
 function viewPlan(){
-  let h=`<div class="card"><h2>Mapa 30 dní</h2><p class="small muted" style="margin-top:0">Pruh dole ukazuje splnění dne, červené ✗ počet nesplněných misí. Klepni na den a otevři ho.</p><div class="grid30">`;
+  let h=`<div class="card"><h2>Mapa ${NDAYS} dní</h2><p class="small muted" style="margin-top:0">Pruh dole ukazuje splnění dne, červené ✗ počet nesplněných misí. Klepni na den a otevři ho.</p><div class="grid30">`;
   const tn=todayN();
   DAYS.forEach(d=>{
     const p=Math.round(dayXP(d.n)/d.max*100),sk=skipCount(d.n);
@@ -784,8 +801,13 @@ function viewPlan(){
    <tr><td>21.–27. 12.</td><td>Út B · Čt A (do 12:00) · Ne nohy (25.–26. 12. zavřeno)</td></tr>
    <tr><td>28. 12.–3. 1.</td><td>Po záda · St prsa · So B (1. 1. zavřeno)</td></tr>
    <tr><td>4.–10. 1.</td><td>Út nohy · St záda · Pá prsa · So B</td></tr>
-   <tr><td>11.–14. 1.</td><td>Po nohy · Út záda · St měření · Čt Boss Fight</td></tr></table></div>
-   <p class="small muted">Váha: středa 16. 12., 23. 12., 30. 12., 6. 1., 13. 1. Kolem 20. 2. přejdeš na 3× týdně, plán pak upravíme.</p></div>`;
+   <tr><td>11.–17. 1.</td><td>Po nohy · Út záda · St měření · Čt Boss Fight · So prsa</td></tr>
+   <tr><td>18.–24. 1.</td><td>Po A · St nohy · Pá záda · So prsa</td></tr>
+   <tr><td>25.–31. 1.</td><td>Po B · St A · Pá nohy · So záda</td></tr>
+   <tr><td>1.–7. 2.</td><td>Po prsa · St B · Pá nohy · So záda</td></tr>
+   <tr><td>8.–14. 2.</td><td>Po záda · St A · Pá prsa · So nohy (odlehčený týden)</td></tr>
+   <tr><td>15.–20. 2.</td><td>Po nohy · St záda · Čt prsa · So Boss Fight (pátek měření)</td></tr></table></div>
+   <p class="small muted">Váha: každá středa (16. 12. až 17. 2.). Po finále 20. 2. přejdeš na 3× týdně, plán pak upravíme. Sauna po tréninku a bazén s vířivkou ve volné dny jsou volitelné a neovlivňují XP.</p></div>`;
   document.getElementById("view").innerHTML=h;
   document.querySelectorAll(".cell").forEach(b=>b.onclick=()=>{sel=+b.dataset.n;view="day";render();window.scrollTo({top:0})});
 }
@@ -798,10 +820,10 @@ function viewTren(){
   document.getElementById("view").innerHTML=h;bindDetails();
 }
 function viewJidlo(){
-  let h=`<div class="card"><h2>Jídelníčky</h2><p class="small muted" style="margin-top:0">Šest jídel: snídaně, svačina, oběd, svačina, večeře, 2. večeře. Rozpis: nohy jídelník 2 · fullbody B a Boss Fight 1B · ostatní tréninky 1A · volné dny a neděle 3. Průměr za 30 dní cca ${Math.round(DAYS.reduce((q,d)=>q+dayMenu(d).kcal,0)/30)} kcal a ${Math.round(DAYS.reduce((q,d)=>q+dayMenu(d).p,0)/30)} g bílkovin denně.</p>`;
+  let h=`<div class="card"><h2>Jídelníčky</h2><p class="small muted" style="margin-top:0">Šest jídel: snídaně, svačina, oběd, svačina, večeře, 2. večeře. Rozpis: nohy jídelník 2 · fullbody B a Boss Fight 1B · ostatní tréninky 1A · volné dny a neděle 3. Průměr za ${NDAYS} dní cca ${Math.round(DAYS.reduce((q,d)=>q+dayMenu(d).kcal,0)/30)} kcal a ${Math.round(DAYS.reduce((q,d)=>q+dayMenu(d).p,0)/30)} g bílkovin denně.</p>`;
   Object.keys(M).forEach(k=>{h+=`<details data-k="m${k}" ${open.has("m"+k)?"open":""}><summary>${esc(M[k].n)} · ≈ ${M[k].kcal} kcal</summary>${menuHtml(k)}</details>`});
-  h+=`</div><div class="card"><h2>Pravidla jídla</h2><ul class="clean">${PRAVIDLA_JIDLO.map(x=>`<li>${esc(x.replace("{{AVG}}",String(Math.round(DAYS.reduce((q,d)=>q+dayMenu(d).kcal,0)/30)).replace(/(\d)(\d{3})$/,"$1 $2")))}</li>`).join("")}</ul></div>
-  <div class="card"><h2>Nákup</h2><div class="scroll"><table><tr><th>Co</th>${SHOP_COLS.map(c=>`<th>${esc(c)}</th>`).join("")}</tr>${shopRows().map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</table></div><p class="small muted">Množství jsou orientační, maso syrové, rýže suchá. O Vánocích nakup dopředu, obchody budou zavřené.</p></div>`;
+  h+=`</div><div class="card"><h2>Pravidla jídla</h2><ul class="clean">${PRAVIDLA_JIDLO.map(x=>`<li>${esc(x.replace("{{AVG}}",String(Math.round(DAYS.reduce((q,d)=>q+dayMenu(d).kcal,0)/NDAYS)).replace(/(\d)(\d{3})$/,"$1 $2")))}</li>`).join("")}</ul></div>
+  <div class="card"><h2>Nákup</h2>${SHOP_BLOCKS.map((b,bi)=>`<h3>${bi?"2. blok":"1. blok"}</h3><div class="scroll"><table><tr><th>Co</th>${b.cols.map(c=>`<th>${esc(c)}</th>`).join("")}</tr>${shopRows(bi).map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</table></div>`).join("")}<p class="small muted">Množství jsou orientační, maso syrové, rýže suchá. O Vánocích nakup dopředu, obchody budou zavřené.</p></div>`;
   document.getElementById("view").innerHTML=h;bindDetails();
 }
 function viewSupl(){
@@ -822,6 +844,7 @@ function viewRegen(){
    <p>Zpožděná bolest svalů (DOMS) je normální. Vzniká 12–24 h po tréninku, vrchol má za 24–72 h a první týdny bývá nejsilnější. Po 2–3 týdnech si tělo zvykne a bolí míň. Fullbody tréninky zatěžují všechno najednou, proto jsou mezi nimi dny volna a od 27. 12. přibývá split po částech těla, nejvýš dva tréninky po sobě.</p>
    <p class="small muted">Když je bolest 7/10 a víc: dej o 1 sérii méně, rezervu 3 opakování a rozcvič se déle. V záložce Den se ti ukáže doporučení podle toho, co jsi trénoval včera a předevčírem.</p></div>
   <div class="card"><h2>Co pomáhá, podle partií</h2>${["legs","back","push","full"].map(g=>`<div class="meal"><h4>${RECO[g][0]}</h4><div class="small">${esc(RECO[g][1])}</div></div>`).join("")}</div>
+  <div class="card"><h2>Sauna, bazén a vířivka</h2><p class="small">Po tréninku sauna 10–15 min, 1–2 kola, mezi koly voda. Ve volné dny lehce plavat 20–30 min a vířivka 10 min. Prokrvení pomáhá proti bolesti svalů. Saunu nedávej, když jsi nemocný, dehydrovaný nebo ti není dobře. Po sauně doplň tekutiny. Váha po ní krátce klesne jen ztrátou vody, to není tuk, proto se vážíš vždy ráno na lačno.</p></div>
   <div class="card"><h2>Co pomáhá obecně (od nejúčinnějšího)</h2><ol class="steps">
    <li><b>Lehký pohyb</b>: 20–30 min svižná chůze nebo kolo bez odporu. Prokrvení zmírní bolest lépe než ležení.</li>
    <li><b>Spánek 7–8 h</b>: v noci se svaly opravují.</li>
@@ -853,7 +876,7 @@ function viewSkill(){
 }
 function bindDetails(){document.querySelectorAll("details[data-k]").forEach(d=>d.addEventListener("toggle",()=>{d.open?open.add(d.dataset.k):open.delete(d.dataset.k)}))}
 function render(){
-  sel=Math.max(1,Math.min(30,sel));
+  sel=Math.max(1,Math.min(NDAYS,sel));
   renderHud();renderTabs();
   ({start:viewStart,day:viewDay,plan:viewPlan,tren:viewTren,jidlo:viewJidlo,supl:viewSupl,regen:viewRegen,skill:viewSkill})[view]();
 }
@@ -861,7 +884,7 @@ function render(){
 /* ============ BOOT ============ */
 (function(){
   const l=lsGet();if(l)S=norm(l);markSeen(false);snapInit();
-  const tn=todayN();sel=tn>=1&&tn<=30?tn:(tn>30?30:1);
+  const tn=todayN();sel=tn>=1&&tn<=NDAYS?tn:(tn>NDAYS?NDAYS:1);
   view="day";
   render();
   setSv(Object.keys(S.checks).length?"Načteno ze zařízení":"Postup se ukládá automaticky.");
